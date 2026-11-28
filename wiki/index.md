@@ -6,6 +6,10 @@ The home repo's shared memory, kept by the `chief-of-staff` skill and by hand. E
 
 - [repos.md](repos.md): what portfolio, Perron, Mylder and the FSD simulator are, and how they depend on each other.
 
+## Designs
+
+- [strait-watch-flat-map-designs.md](strait-watch-flat-map-designs.md): 2026-11-28 directions for Strait Watch with a flat map and 3D Vessels.
+
 ## Working rules
 
 - [github-and-ci.md](github-and-ci.md): merge rules and each repo's CI rules on attribution.

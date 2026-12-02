@@ -1,6 +1,6 @@
 # <repo path, relative to this repo> <shared skill>...
 # Each listed skill is copied to <repo>/.claude/skills/<skill>/.
-. grill-me grilling writing-for-agents
+. grill-me grilling writing-for-agents vercel-react-best-practices
 repos/perron grilling writing-for-agents software-factory vercel-react-best-practices
 repos/mylder grill-me grilling writing-for-agents software-factory vercel-react-best-practices
 repos/fsd-simulator grill-me grilling writing-for-agents software-factory vercel-react-best-practices

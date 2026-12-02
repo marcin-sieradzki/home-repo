@@ -10,6 +10,10 @@ The home repo's shared memory, kept by the `chief-of-staff` skill and by hand. E
 
 - [portfolio-theming.md](portfolio-theming.md): light/dark theme, colour tokens and the colour-literal guard (2026-11-27).
 
+## Designs
+
+- [../designs/live-market-view](../designs/live-market-view/README.md): the chosen design for the live market view (2026-12-02).
+
 ## Working rules
 
 - [github-and-ci.md](github-and-ci.md): merge rules and each repo's CI rules on attribution.

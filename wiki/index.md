@@ -6,6 +6,10 @@ The home repo's shared memory, kept by the `chief-of-staff` skill and by hand. E
 
 - [repos.md](repos.md): what portfolio, Perron, Mylder and the FSD simulator are, and how they depend on each other.
 
+## Designs
+
+- [../designs/live-market-view](../designs/live-market-view/README.md): the chosen design for the live market view (2026-12-02).
+
 ## Working rules
 
 - [github-and-ci.md](github-and-ci.md): merge rules and each repo's CI rules on attribution.

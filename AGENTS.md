@@ -11,6 +11,7 @@ Each is cloned inside this repo, under `repos/` (gitignored). If one is missing,
 - Mylder (live map of Copenhagen transit, mylder.marcinsieradzki.com): `repos/mylder`. Clone from https://github.com/marcin-sieradzki/mylder if missing. Read its CLAUDE.md before changing it.
 - FSD simulator (self-driving simulator, in the Perron and Mylder style; started 2026-11-24): `repos/fsd-simulator`. Clone from https://github.com/marcin-sieradzki/fsd-simulator if missing. Read its CLAUDE.md before changing it, once it has one.
 - Strait Watch (live 3D view of ship traffic in Danish waters, from AIS; planned 2026-11-28): `repos/strait-watch`. Clone from https://github.com/marcin-sieradzki/strait-watch if missing. Its plan is the README, GLOSSARY and `docs/adr/`; specs and tickets are its GitHub issues.
+- Live market view (live crypto market view: canvas candlesticks, order book, replay, measured performance; started 2026-12-02): `repos/live-market-view`. Clone from https://github.com/marcin-sieradzki/live-market-view if missing. Its design is in [designs/live-market-view](designs/live-market-view/README.md).
 
 How they relate, and what each runs on: [wiki/repos.md](wiki/repos.md). Everything the wiki holds: [wiki/index.md](wiki/index.md).
 

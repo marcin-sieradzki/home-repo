@@ -9,6 +9,7 @@ All claims below as of 2026-11-24 unless dated otherwise.
 | mylder | Live map of Copenhagen's buses, S-tog, metro and trains | Next.js 16, React 19, Effect, deck.gl | mylder.marcinsieradzki.com |
 | fsd-simulator | Self-driving simulator, planned in the Perron and Mylder style (repo created 2026-11-24) | not decided as of 2026-11-24 | not deployed |
 | strait-watch | Live 3D view of ship traffic in Danish waters from AIS, on a baked point-cloud coast (planned 2026-11-28) | Next.js 16, React Three Fiber, Perron; Node worker on Fly.io for the aisstream feed | not deployed as of 2026-11-28 |
+| live-market-view | Live crypto market view: hand-drawn canvas candlesticks, a per-frame batched order book, replay, measured rendering performance. Design chosen 2026-12-02 (direction D, in `designs/live-market-view/`) | not decided as of 2026-12-02 | not deployed |
 
 ## How they depend on each other
 

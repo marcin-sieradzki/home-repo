@@ -75,3 +75,11 @@ From top to bottom:
 - Batching: the status bar reports messages per paint, so the per-frame batching is visible.
 - Thousands of candles: at 1s candles the 3-hour session is 10,805 candles; only the visible ones are drawn, in two fills per colour.
 - The README of the implementation should report real before and after numbers; the prototype's numbers come from a simulated feed.
+
+## Paper trading (added 2026-12-03)
+
+A $10,000 Paper account for placing longs and shorts against the live feed. Three layouts were drawn on the design canvas on top of D; **T2** was chosen: a ticket column on the right of the Book, and a Positions, Orders, History and Stats panel under the chart. On a phone the ticket opens as a full-width sheet from Buy and Sell buttons; B, S, Enter and Esc work from the keyboard.
+
+![Paper trading, layout T2](screenshots/paper-trading-t2.png)
+
+`prototype/Paper-Trading.dc.html` holds all three layouts (`layout` = `t1`, `t2`, `t3`) and the `live`, `stale` and `stress` market states, in the same canvas runtime as D. The rules (perpetual-style, leverage 1 to 10x, isolated margin, fees, Liquidation, catch-up) are in the implementation's ADR 0017.

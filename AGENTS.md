@@ -24,6 +24,6 @@ How they relate, and what each runs on: [wiki/repos.md](wiki/repos.md). Everythi
 
 ## Skills
 
-- `.claude/skills/` holds the skills for work that starts here: `/chief-of-staff` (pursue a long-running goal across the repos through subagents, keeping its memory in `wiki/`), `/grill-me`, `/grill-with-docs` (also writes a glossary and ADRs), `/wayfinder`, `/prototype`, `/research`, `domain-modeling`, `writing-for-agents`.
+- `.claude/skills/` holds the skills for work that starts here: `/chief-of-staff` (pursue a long-running goal across the repos through subagents, keeping its memory in `wiki/`), `/grill-me`, `/grill-with-docs` (also writes a glossary and ADRs), `/wayfinder`, `/prototype`, `/research`, `/improve-codebase-architecture` (find deepening refactors in one repo under `repos/`, shown as an HTML report, then grill the one picked), `codebase-design` (its module vocabulary), `domain-modeling`, `writing-for-agents`.
 - `shared-skills/` holds the one master copy of each skill that several repos carry. Edit a shared skill there, never in a repo, then run `scripts/sync-shared-skills.sh` and open a PR in each repo it changed. `shared-skills/TARGETS` says which repo gets which skill.
 - Skills and this file: write them with the `writing-for-agents` skill.

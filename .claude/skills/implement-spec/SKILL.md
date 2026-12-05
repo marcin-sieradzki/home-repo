@@ -35,6 +35,8 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**, until the target repo's done check (named in its `CLAUDE.md`, such as `npm run check`) passes on the integration branch.
 
-8. Mark the draft PR ready for review, and report it. The maintainer merges it, which closes the spec and tickets.
+8. Post **proof** in the PR: screenshots or a short GIF of the built feature running in a browser, following [PROOF.md](PROOF.md). Done when every ticket with a visible change has at least one captioned image of it working, in the light and the dark theme, and at phone width where it changes layout; and the PR body's `## Proof` section shows them, with a line for anything that could not be shown and why.
 
-9. Clean up all **implementer subagent** worktrees.
+9. Mark the draft PR ready for review, and report it. The maintainer merges it, which closes the spec and tickets.
+
+10. Clean up all **implementer subagent** worktrees.

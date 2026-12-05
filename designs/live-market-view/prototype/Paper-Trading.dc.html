@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper trading on D: layout T2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mv{--bg:#0c0c0e;--tray:#131315;--panel:#1b1b1e;--raise:#27272b;--hair:rgba(255,255,255,.1);--edge:rgba(255,255,255,.07);--shade:rgba(0,0,0,.55);--fg:#f4f4f5;--mut:#a7a7b0;--grid:#3a3a40;--line:#313136;--glass:rgba(30,30,34,.7);--focus:#ffffff;--live:linear-gradient(90deg,#5aa0ff,#a78bfa 55%,#f06fb5)}
+.mv[data-theme="light"]{--bg:#ffffff;--tray:#efeeeb;--panel:#ffffff;--raise:#f0efed;--hair:rgba(20,20,22,.11);--edge:rgba(255,255,255,0);--shade:rgba(20,20,22,.09);--fg:#141416;--mut:#5b5b62;--grid:#c9c9cd;--line:#dededf;--glass:rgba(255,255,255,.72);--focus:#141416}
+.mv,.mv *{box-sizing:border-box}
+.mv{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:13px;line-height:1.35;letter-spacing:0;background:var(--tray);color:var(--fg)}
+.mv button{font:inherit;color:inherit;cursor:pointer;margin:0;letter-spacing:inherit}
+.mv button:focus-visible,.mv input:focus-visible,.mv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mv .num{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mv .fig{font-family:"Familjen Grotesk","Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em;line-height:1}
+.mv .lab{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--mut);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase}
+.mv .plate{background:var(--panel);border-radius:14px;box-shadow:0 0 0 1px var(--hair),0 1px 2px var(--shade),inset 0 1px 0 var(--edge)}
+.mv .glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 0 1px var(--hair),0 8px 24px var(--shade),inset 0 1px 0 var(--edge)}
+.mv .segs{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--raise);border-radius:11px;box-shadow:inset 0 0 0 1px var(--hair)}
+.mv .seg{white-space:nowrap;height:28px;min-width:36px;padding:0 11px;border:0;background:transparent;border-radius:8px;font-weight:500;color:var(--mut)}
+.mv .seg:hover{color:var(--fg)}
+.mv .seg[aria-pressed="true"]{background:var(--fg);color:var(--panel);box-shadow:0 1px 2px var(--shade)}
+.mv .ic{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:var(--mut)}
+.mv .ic:hover{color:var(--fg)}
+.mv .btn{height:34px;min-width:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);font-weight:500}
+.mv .btn:hover{background:var(--panel)}
+.mv .btn[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.mv .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.mv input[type="range"]{-webkit-appearance:none;appearance:none;height:24px;margin:0;border-radius:12px;background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:100% 6px;cursor:pointer}
+.mv input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.mv input[type="range"]::-moz-range-track{height:6px;border-radius:3px;background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.mv input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border:0;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--panel),0 1px 4px var(--shade)}
+.mv input[type="range"]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--panel),0 1px 4px var(--shade)}
+@media (max-width:900px){
+.mv{height:auto !important}
+.mv .main{grid-template-columns:minmax(0,1fr) !important}
+.mv .chartbox{height:420px;flex:none !important}
+}
+.dd{--up:#4cc38a;--down:#f28b82;--onup:#04130c;--ondown:#200605;--acc:#7db4ff;--upbar:rgba(76,195,138,.16);--downbar:rgba(242,139,130,.16)}
+.dd[data-theme="light"]{--up:#15734c;--down:#b83a31;--onup:#ffffff;--ondown:#ffffff;--acc:#1f5fc4;--upbar:rgba(21,115,76,.12);--downbar:rgba(184,58,49,.1)}
+.dd .plate{border-radius:10px}
+.dd .tab{flex:1;height:36px;border:0;background:transparent;font-weight:500;color:var(--mut);box-shadow:inset 0 -1px 0 var(--line)}
+.dd .tab:hover{color:var(--fg)}
+.dd .tab[aria-selected="true"]{color:var(--fg);background:linear-gradient(90deg,#5aa0ff,#a78bfa 55%,#f06fb5) bottom/100% 2px no-repeat}
+.dd .flash{transition:background-color .14s linear}
+.dd .tick{display:inline-flex;align-items:baseline;gap:10px;padding:4px 10px;margin:-4px 0;border-radius:10px;transition:background-color .14s linear}
+@media (prefers-reduced-motion: reduce){.dd .flash,.dd .tick{transition:none}}
+.dd .seg{height:26px;min-width:32px;padding:0 9px}
+.pt{--warn:#f2b84b;--onwarn:#211500;--onacc:#06162e;--l1:#5aa0ff;--l2:#a78bfa;--l3:#f06fb5;--live:linear-gradient(90deg,var(--l1),var(--l2) 55%,var(--l3))}
+.pt[data-theme="light"]{--warn:#8a5300;--onwarn:#ffffff;--onacc:#ffffff;--l1:#2f6fdc;--l2:#7c5ce6;--l3:#c93d8a}
+.pt button:focus-visible,.pt input:focus-visible,.pt canvas:focus-visible,.pt a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pt a.btn{text-decoration:none}
+.pt .tab[aria-selected="true"]{background:var(--live) bottom/100% 2px no-repeat}
+.pt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pt .main{flex:1;min-height:0;display:grid;gap:4px;position:relative}
+.pt .mkt{min-height:0;display:flex;flex-direction:column;overflow:hidden;flex:1}
+.pt .tkt{min-height:0;overflow:auto}
+.pt .blot{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.pt .blotbody{flex:1;min-height:0;overflow:auto}
+.pt .btab{flex:none;padding:0 14px;box-shadow:none;white-space:nowrap}
+.pt[data-layout="t1"] .main{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr) auto}
+.pt[data-layout="t1"] .chart{grid-column:1;grid-row:1}
+.pt[data-layout="t1"] .blot{grid-column:1;grid-row:2}
+.pt[data-layout="t1"] .blotbody{height:176px}
+.pt[data-layout="t1"] .right{grid-column:2;grid-row:1 / 3;display:flex;flex-direction:column;min-height:0}
+.pt[data-layout="t1"] .mkt[data-solo="tabs"]{flex:none;border-radius:10px 10px 0 0}
+.pt[data-layout="t1"] .tkt{flex:1;border-radius:0 0 10px 10px}
+.pt[data-layout="t2"] .main{grid-template-columns:minmax(0,1fr) 330px 300px;grid-template-rows:minmax(0,1fr) 208px}
+.pt[data-layout="t2"] .right{display:contents}
+.pt[data-layout="t2"] .chart{grid-column:1;grid-row:1}
+.pt[data-layout="t2"] .mkt{grid-column:2;grid-row:1}
+.pt[data-layout="t2"] .tkt{grid-column:3;grid-row:1 / 3}
+.pt[data-layout="t2"] .blot{grid-column:1 / 3;grid-row:2}
+.pt[data-layout="t3"] .main{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr)}
+.pt[data-layout="t3"] .chart{grid-column:1;grid-row:1}
+.pt[data-layout="t3"] .right{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.pt[data-layout="t3"] .tkt{flex:none}
+.pt[data-layout="t3"] .blot{position:absolute;z-index:5;top:46px;right:340px;width:min(980px,calc(100% - 352px));max-height:62%;box-shadow:0 0 0 1px var(--hair),0 18px 48px var(--shade),0 2px 6px var(--shade)}
+.pt .tb{min-width:880px;font-size:12px}
+.pt .tr{display:grid;align-items:center;column-gap:14px;padding:0 12px;min-height:32px;box-shadow:inset 0 1px 0 var(--line)}
+.pt .tr>*{text-align:right;white-space:nowrap;min-width:0}
+.pt .tr>*:first-child{text-align:left}
+.pt .tr.hd{min-height:28px;box-shadow:none;position:sticky;top:0;background:var(--panel);z-index:1}
+.pt .tb-pos .tr{grid-template-columns:.9fr .8fr 1.25fr 1fr 1fr 1.6fr 1fr 1fr 1.8fr 60px}
+.pt .tb-ord .tr{grid-template-columns:.9fr .8fr .6fr 1.25fr 1fr 1fr 1.6fr .9fr 66px}
+.pt .tb-hist .tr{grid-template-columns:.9fr .7fr 1.25fr 1fr 1fr 1.2fr 1.1fr .9fr}
+.pt .empty{margin:0;padding:18px 12px;color:var(--mut);max-width:60ch}
+.pt .note{font-size:12px;line-height:1.35;color:var(--mut)}
+.pt .note[data-kind="block"]{color:var(--warn)}
+.pt .note[data-kind="info"]{color:var(--fg)}
+.pt .mini{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:8px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);font-size:12px;font-weight:500;white-space:nowrap}
+.pt .mini:hover{background:var(--panel)}
+.pt .mini.warn{background:var(--down);color:var(--ondown);box-shadow:none}
+.pt button:disabled{cursor:not-allowed;opacity:.55}
+.pt .link{border:0;background:transparent;padding:0;font-weight:600;text-decoration:underline;text-decoration-color:var(--grid);text-underline-offset:3px}
+.pt .px{border:0;background:transparent;padding:2px 4px;margin:-2px -4px;border-radius:5px;font:inherit}
+.pt .px:hover{background:var(--raise)}
+.pt .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 18px;margin:0;padding:14px 12px}
+.pt .stats>div{display:flex;flex-direction:column;gap:5px}
+.pt .side{height:32px;border:0;border-radius:8px;background:transparent;color:var(--mut);font-weight:600}
+.pt .side:hover{color:var(--fg)}
+.pt .side.long[aria-pressed="true"]{background:var(--up);color:var(--onup)}
+.pt .side.short[aria-pressed="true"]{background:var(--down);color:var(--ondown)}
+.pt .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pt .inpwrap{position:relative;display:flex}
+.pt .inp{width:100%;min-width:0;height:34px;padding:0 10px;border:0;border-radius:9px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--hair);color:var(--fg);font-size:13px}
+.pt .inpwrap .inp{padding-right:46px}
+.pt .inp::placeholder{color:var(--mut);opacity:1}
+.pt .inp:disabled{opacity:.55;cursor:not-allowed}
+.pt .suf{position:absolute;right:10px;top:0;height:34px;display:flex;align-items:center;font-size:11.5px;color:var(--mut);pointer-events:none}
+.pt .sl{display:flex;flex-direction:column;gap:9px}
+.pt[data-layout="t3"] .sl{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px}
+.pt[data-layout="t3"] .ticks{display:none !important}
+.pt[data-layout="t3"] .sl input[type="range"]{height:34px}
+.pt[data-layout="t3"] .est{gap:3px;padding:7px 10px}
+.pt .hint{font-size:11.5px;color:var(--mut);min-height:15px}
+.pt .est{display:flex;flex-direction:column;gap:5px;margin:0;padding:9px 10px;border-radius:9px;background:var(--raise);font-size:12px}
+.pt .est>div{display:flex;justify-content:space-between;gap:10px}
+.pt .est dt{color:var(--mut);font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.pt .est dd{margin:0;text-align:right}
+.pt .submit{height:40px;border:0;border-radius:11px;font-weight:600;font-size:14px}
+.pt .submit[data-side="long"]{background:var(--up);color:var(--onup)}
+.pt .submit[data-side="short"]{background:var(--down);color:var(--ondown)}
+.pt .submit:disabled{background:var(--raise);color:var(--mut);box-shadow:inset 0 0 0 1px var(--hair);opacity:1}
+.pt .chip{display:inline-flex;align-items:center;gap:9px;height:26px;padding:0 3px 0 9px;border-radius:9px;background:var(--panel);box-shadow:0 0 0 1px var(--hair),0 2px 8px var(--shade);font-size:11.5px;white-space:nowrap;z-index:2}
+.pt .chip .mini{height:20px;padding:0 8px;border-radius:6px;font-size:11.5px}
+.pt .toast{display:flex;align-items:flex-start;gap:9px;max-width:380px;padding:9px 10px 9px 12px;border-radius:12px;font-size:13px}
+.pt .acct[aria-expanded="true"]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--acc)}
+@media (max-width:900px){
+.pt .main{display:flex !important;flex-direction:column}
+.pt .right{display:flex !important;flex-direction:column;gap:4px}
+.pt .mkt{min-height:420px}
+.pt[data-layout="t3"] .blot{position:static;width:auto;max-height:none}
+.pt .blotbody{overflow-x:auto}
+}
+</style>
+</helmet>
+<div class="mv dd pt" data-theme="{{theme}}" data-layout="{{layout}}" style="height: 100vh; min-height: 640px; display: flex; flex-direction: column; gap: 4px; padding: 4px">
+
+<header class="plate" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 6px 8px 6px 8px; min-height: 48px">
+<div class="segs" role="group" aria-label="Market">
+<sc-for list="{{symbols}}" as="s" hint-placeholder-count="2">
+<button class="seg num" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button>
+</sc-for>
+</div>
+<div class="tick" style="background-color: {{tickBg}}">
+<span class="fig" style="font-size: 22px; color: var({{lastVar}})">{{last}}</span>
+<span class="num" style="font-size: 12px; color: var({{chgVar}})">{{chg}}</span>
+</div>
+<dl style="display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0">
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Session high</dt><dd class="num" style="margin: 0; font-size: 12px">{{hi}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Session low</dt><dd class="num" style="margin: 0; font-size: 12px">{{lo}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Volume</dt><dd class="num" style="margin: 0; font-size: 12px">{{vol}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Best bid</dt><dd class="num" style="margin: 0; font-size: 12px; color: var(--up)">{{bb}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Best ask</dt><dd class="num" style="margin: 0; font-size: 12px; color: var(--down)">{{ba}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Connection</dt><dd class="num" style="margin: 0; font-size: 12px; color: var({{connVar}})">{{conn}}</dd></div>
+</dl>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px">
+<sc-if value="{{isT3}}" hint-placeholder-val="{{ false }}">
+<button class="btn acct" aria-expanded="{{sheetOpen}}" onClick="{{toggleSheet}}" style="height: 36px; gap: 10px; padding: 0 12px">
+<span class="lab">Paper account</span>
+<span class="fig" style="font-size: 16px">{{equity}}</span>
+<span class="num" style="font-size: 12px; color: var({{upnlVar}})">{{upnl}}</span>
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+</button>
+</sc-if>
+<button class="btn" aria-label="{{themeLabel}}" onClick="{{toggleTheme}}" style="padding: 0; height: 32px; min-width: 32px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"></path></svg>
+</button>
+<a class="btn" href="https://github.com/marcin-sieradzki/live-market-view" aria-label="Source on GitHub" style="padding: 0; height: 32px; min-width: 32px; color: inherit">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+</a>
+</div>
+</header>
+
+<div class="main">
+
+<section aria-label="Price chart" class="plate chart" style="min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 5px 6px; box-shadow: inset 0 -1px 0 var(--line)">
+<div class="segs" role="group" aria-label="Candle interval">
+<sc-for list="{{tfs}}" as="s" hint-placeholder-count="4">
+<button class="seg num" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button>
+</sc-for>
+</div>
+<button class="btn" aria-pressed="{{replaying}}" onClick="{{toggleReplay}}" style="height: 32px; gap: 7px; padding: 0 12px">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M7 3.5v7L1.5 7zM12.5 3.5v7L7 7z"></path></svg>Replay</button>
+<button class="btn" aria-label="Export Recording" style="height: 32px; gap: 7px; padding: 0 12px">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 9V2M4 4.5 7 2l3 2.500M2 9.500V12h10V9.500"></path></svg>Export</button>
+<button class="btn" aria-label="Load Recording" style="height: 32px; gap: 7px; padding: 0 12px">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v7M4 6.500 7 9l3-2.500M2 9.500V12h10V9.500"></path></svg>Load</button>
+<div class="segs" role="group" aria-label="Chart view" style="margin-left: auto">
+<button class="ic" aria-label="Zoom out" onClick="{{zoomOut}}" style="width: 26px; height: 26px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10"></path></svg></button>
+<button class="ic" aria-label="Zoom in" onClick="{{zoomIn}}" style="width: 26px; height: 26px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M7 2v10"></path></svg></button>
+<button class="seg" onClick="{{showAll}}">All</button>
+<button class="seg" aria-pressed="{{following}}" onClick="{{latest}}">Latest</button>
+</div>
+</div>
+<div class="chartbox" style="position: relative; flex: 1; min-height: 0">
+<canvas ref="{{chartRef}}" tabindex="0" role="img" aria-label="{{chartLabel}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; border-radius: 0 0 10px 10px"></canvas>
+<div class="num" style="position: absolute; left: 12px; top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; pointer-events: none">
+<span style="font-weight: 600">{{sym}} · {{tf}}</span>
+<span style="color: var(--mut)">{{ro.t}}</span>
+<span><span style="color: var(--mut)">O </span><span style="color: var({{ro.cv}})">{{ro.o}}</span></span>
+<span><span style="color: var(--mut)">H </span><span style="color: var({{ro.cv}})">{{ro.h}}</span></span>
+<span><span style="color: var(--mut)">L </span><span style="color: var({{ro.cv}})">{{ro.l}}</span></span>
+<span><span style="color: var(--mut)">C </span><span style="color: var({{ro.cv}})">{{ro.c}}</span></span>
+<span><span style="color: var(--mut)">Vol </span>{{ro.v}}</span>
+</div>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="0">
+<div class="chip num" style="position: absolute; left: 10px; top: {{c.top}}">
+<span style="color: var({{c.sideVar}}); font-weight: 600">{{c.side}}</span>
+<span>{{c.text}}</span>
+<span style="color: var({{c.pnlVar}})">{{c.pnl}}</span>
+<button class="mini" aria-label="{{c.aria}}" disabled="{{c.dis}}" onClick="{{c.act}}">{{c.actLabel}}</button>
+</div>
+</sc-for>
+<div role="status" aria-live="polite" style="position: absolute; right: 90px; bottom: {{toastBottom}}; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; z-index: 4">
+<sc-for list="{{toasts}}" as="x" hint-placeholder-count="0">
+<div class="glass toast">
+<span aria-hidden="true" class="dot" style="background: var({{x.v}}); margin-top: 5px"></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-weight: 600">{{x.title}}</span>
+<span class="num" style="font-size: 12px; color: var(--mut)">{{x.body}}</span>
+</div>
+<button class="ic" aria-label="Dismiss" onClick="{{x.close}}" style="width: 24px; height: 24px; margin: -2px -4px 0 0"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6"><path d="M2.5 2.5l7 7M9.500 2.500l-7 7"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{replaying}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Replay controls" class="glass" style="position: absolute; left: 12px; right: 90px; bottom: 34px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 6px 8px; border-radius: 14px">
+<button class="ic" aria-label="Go to start" onClick="{{toStart}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="2" width="2" height="10" rx="1"></rect><path d="M12 2v10L5 7z"></path></svg></button>
+<button class="seg num" aria-label="Back 10 seconds" onClick="{{back10}}">−10s</button>
+<button class="btn" aria-label="{{playLabel}}" aria-pressed="true" onClick="{{togglePlay}}" style="padding: 0; height: 32px; min-width: 32px; border-radius: 50%">
+<sc-if value="{{showPause}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3" height="10" rx="1"></rect><rect x="8.5" y="2" width="3" height="10" rx="1"></rect></svg></sc-if>
+<sc-if value="{{showPlay}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3.5 1.5v11l9-5.5z"></path></svg></sc-if>
+</button>
+<button class="seg num" aria-label="Forward 10 seconds" onClick="{{fwd10}}">+10s</button>
+<div class="segs" role="group" aria-label="Replay speed">
+<sc-for list="{{speeds}}" as="s" hint-placeholder-count="3">
+<button class="seg num" aria-pressed="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button>
+</sc-for>
+</div>
+<input type="range" aria-label="Replay position" aria-valuetext="{{headTime}}" min="0" max="{{liveInt}}" step="1" value="{{headInt}}" onChange="{{scrub}}" style="flex: 1; min-width: 140px; background-image: {{track}}">
+<span class="num" style="font-size: 12px">{{headTime}} <span style="color: var(--mut)">/ {{liveTime}}</span></span>
+<button class="btn" onClick="{{goLive}}" style="height: 32px">Back to live</button>
+</div>
+</sc-if>
+</div>
+</section>
+
+<sc-if value="{{showBlot}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Paper account: Positions, Orders and history" class="plate blot">
+<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; padding: 0 8px 0 0; box-shadow: inset 0 -1px 0 var(--line)">
+<div role="tablist" aria-label="Paper account panels" style="display: flex">
+<sc-for list="{{btabs}}" as="s" hint-placeholder-count="4">
+<button class="tab btab" role="tab" aria-selected="{{s.on}}" onClick="{{s.pick}}">{{s.label}} <span class="num" style="color: var(--mut); font-size: 11px">{{s.n}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{acctInBlot}}" hint-placeholder-val="{{ true }}">
+<dl style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0 0 0 auto; padding: 4px 0">
+<div style="display: flex; align-items: baseline; gap: 7px"><dt class="lab">Equity</dt><dd class="fig" style="margin: 0; font-size: 16px">{{equity}}</dd></div>
+<div style="display: flex; align-items: baseline; gap: 7px"><dt class="lab">Balance</dt><dd class="num" style="margin: 0; font-size: 12px">{{balance}}</dd></div>
+<div style="display: flex; align-items: baseline; gap: 7px"><dt class="lab">Unrealised P&amp;L</dt><dd class="num" style="margin: 0; font-size: 12px; color: var({{upnlVar}})">{{upnl}}</dd></div>
+</dl>
+<sc-if value="{{resetIdle}}" hint-placeholder-val="{{ true }}"><button class="mini" onClick="{{askReset}}">Reset to $10,000</button></sc-if>
+<sc-if value="{{resetAsk}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px">Close everything and start again?<button class="mini warn" onClick="{{doReset}}">Reset</button><button class="mini" onClick="{{cancelReset}}">Keep</button></span></sc-if>
+<button class="ic" aria-label="{{blotToggleLabel}}" aria-expanded="{{blotOpen}}" onClick="{{toggleBlot}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" style="transform: rotate({{blotRot}})"><path d="M3 5l4 4 4-4"></path></svg></button>
+</sc-if>
+</div>
+<sc-if value="{{blotOpen}}" hint-placeholder-val="{{ true }}">
+<div class="blotbody">
+<sc-if value="{{offNote}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin: 8px 12px 2px">{{offNote}}</p></sc-if>
+<sc-if value="{{isPos}}" hint-placeholder-val="{{ true }}">
+<div role="table" class="num tb tb-pos">
+<div role="row" class="tr hd"><span role="columnheader" class="lab">Market</span><span role="columnheader" class="lab">Side</span><span role="columnheader" class="lab">Size</span><span role="columnheader" class="lab">Entry</span><span role="columnheader" class="lab">Mid price</span><span role="columnheader" class="lab">Unrealised P&amp;L</span><span role="columnheader" class="lab">Margin</span><span role="columnheader" class="lab">Liquidation</span><span role="columnheader" class="lab">Take-profit / Stop-loss</span><span role="columnheader" class="lab"><span class="sr">Close</span></span></div>
+<sc-for list="{{positions}}" as="r" hint-placeholder-count="2">
+<div role="row" class="tr">
+<span role="cell"><button class="link" onClick="{{r.go}}">{{r.sym}}</button></span>
+<span role="cell" style="color: var({{r.sideVar}})">{{r.side}} <span style="color: var(--mut)">{{r.lev}}</span></span>
+<span role="cell">{{r.size}}</span>
+<span role="cell">{{r.entry}}</span>
+<span role="cell">{{r.mid}}</span>
+<span role="cell" style="color: var({{r.pnlVar}})">{{r.pnl}} <span style="font-size: 11px">{{r.pct}}</span></span>
+<span role="cell">{{r.margin}}</span>
+<span role="cell" style="color: var(--warn)">{{r.liq}}</span>
+<span role="cell"><span style="color: var(--up)">{{r.tp}}</span> <span style="color: var(--mut)">/</span> <span style="color: var(--down)">{{r.sl}}</span></span>
+<span role="cell"><button class="mini" aria-label="{{r.aria}}" disabled="{{r.dis}}" onClick="{{r.close}}">Close</button></span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{noPos}}" hint-placeholder-val="{{ false }}"><p class="empty">No open Positions. A filled Order opens one, and its entry, Take-profit, Stop-loss and Liquidation prices appear on the chart.</p></sc-if>
+</sc-if>
+<sc-if value="{{isOrd}}" hint-placeholder-val="{{ false }}">
+<div role="table" class="num tb tb-ord">
+<div role="row" class="tr hd"><span role="columnheader" class="lab">Market</span><span role="columnheader" class="lab">Side</span><span role="columnheader" class="lab">Type</span><span role="columnheader" class="lab">Size</span><span role="columnheader" class="lab">Limit price</span><span role="columnheader" class="lab">Away from mid</span><span role="columnheader" class="lab">Take-profit / Stop-loss</span><span role="columnheader" class="lab">Placed</span><span role="columnheader" class="lab"><span class="sr">Cancel</span></span></div>
+<sc-for list="{{orders}}" as="r" hint-placeholder-count="1">
+<div role="row" class="tr">
+<span role="cell"><button class="link" onClick="{{r.go}}">{{r.sym}}</button></span>
+<span role="cell" style="color: var({{r.sideVar}})">{{r.side}} <span style="color: var(--mut)">{{r.lev}}</span></span>
+<span role="cell">Limit</span>
+<span role="cell">{{r.size}}</span>
+<span role="cell">{{r.px}}</span>
+<span role="cell">{{r.away}}</span>
+<span role="cell"><span style="color: var(--up)">{{r.tp}}</span> <span style="color: var(--mut)">/</span> <span style="color: var(--down)">{{r.sl}}</span></span>
+<span role="cell" style="color: var(--mut)">{{r.t}}</span>
+<span role="cell"><button class="mini" aria-label="{{r.aria}}" onClick="{{r.cancel}}">Cancel</button></span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{noOrd}}" hint-placeholder-val="{{ false }}"><p class="empty">No open Orders. A limit Order rests here until a Trade prints through its price.</p></sc-if>
+</sc-if>
+<sc-if value="{{isHist}}" hint-placeholder-val="{{ false }}">
+<div role="table" class="num tb tb-hist">
+<div role="row" class="tr hd"><span role="columnheader" class="lab">Market</span><span role="columnheader" class="lab">Side</span><span role="columnheader" class="lab">Size</span><span role="columnheader" class="lab">Entry</span><span role="columnheader" class="lab">Exit</span><span role="columnheader" class="lab">P&amp;L after fees</span><span role="columnheader" class="lab">Closed by</span><span role="columnheader" class="lab">Time</span></div>
+<sc-for list="{{history}}" as="r" hint-placeholder-count="3">
+<div role="row" class="tr">
+<span role="cell">{{r.sym}}</span>
+<span role="cell" style="color: var({{r.sideVar}})">{{r.side}}</span>
+<span role="cell">{{r.size}}</span>
+<span role="cell">{{r.entry}}</span>
+<span role="cell">{{r.exit}}</span>
+<span role="cell" style="color: var({{r.pnlVar}})">{{r.pnl}}</span>
+<span role="cell">{{r.why}}</span>
+<span role="cell" style="color: var(--mut)">{{r.t}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{noHist}}" hint-placeholder-val="{{ false }}"><p class="empty">No closed trades yet.</p></sc-if>
+</sc-if>
+<sc-if value="{{isStats}}" hint-placeholder-val="{{ false }}">
+<dl class="stats">
+<sc-for list="{{stats}}" as="r" hint-placeholder-count="6">
+<div><dt class="lab">{{r.k}}</dt><dd class="fig" style="margin: 0; font-size: 20px; color: var({{r.v}})">{{r.val}}</dd><dd class="num" style="margin: 0; font-size: 11.5px; color: var(--mut)">{{r.sub}}</dd></div>
+</sc-for>
+</dl>
+</sc-if>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<div class="right">
+<section aria-label="Market depth and trades" class="plate mkt" data-solo="{{mktSolo}}">
+<div role="tablist" aria-label="Market panels" style="display: flex">
+<sc-for list="{{tabs}}" as="s" hint-placeholder-count="3">
+<button class="tab" role="tab" aria-selected="{{s.on}}" onClick="{{s.pick}}">{{s.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{isBook}}" hint-placeholder-val="{{ true }}">
+<div role="table" aria-label="Order book, asks above bids" class="num" style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; font-size: 12px">
+<div role="row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 14px 4px">
+<span role="columnheader" class="lab">Price</span>
+<span role="columnheader" class="lab" style="text-align: right">Size</span>
+<span role="columnheader" class="lab" style="text-align: right">Total</span>
+</div>
+<div role="rowgroup" style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end">
+<sc-for list="{{asks}}" as="r" hint-placeholder-count="12">
+<div role="row" style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; height: 22px; padding: 0 14px">
+<span aria-hidden="true" style="position: absolute; right: 6px; top: 1px; bottom: 1px; width: {{r.w}}; background: var(--downbar); border-radius: 4px"></span>
+<span role="cell" style="position: relative"><button class="px" aria-label="{{r.aria}}" onClick="{{r.use}}" style="color: var(--down)">{{r.p}}</button></span>
+<span role="cell" style="position: relative; text-align: right"><span class="flash" style="padding: 2px 5px; margin-right: -5px; border-radius: 5px; background-color: {{r.fl}}">{{r.s}}</span></span>
+<span role="cell" style="position: relative; text-align: right; color: var(--mut)">{{r.c}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin: 6px; padding: 8px 10px; border-radius: 10px; background: var(--raise)">
+<span class="fig" style="font-family: 'Familjen Grotesk', system-ui, sans-serif; font-size: 18px; color: var({{lastVar}})">{{last}}</span>
+<span style="color: var(--mut)">Spread {{spread}}</span>
+</div>
+<div role="rowgroup" style="flex: 1; display: flex; flex-direction: column; overflow: hidden">
+<sc-for list="{{bids}}" as="r" hint-placeholder-count="12">
+<div role="row" style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; height: 22px; flex: none; padding: 0 14px">
+<span aria-hidden="true" style="position: absolute; right: 6px; top: 1px; bottom: 1px; width: {{r.w}}; background: var(--upbar); border-radius: 4px"></span>
+<span role="cell" style="position: relative"><button class="px" aria-label="{{r.aria}}" onClick="{{r.use}}" style="color: var(--up)">{{r.p}}</button></span>
+<span role="cell" style="position: relative; text-align: right"><span class="flash" style="padding: 2px 5px; margin-right: -5px; border-radius: 5px; background-color: {{r.fl}}">{{r.s}}</span></span>
+<span role="cell" style="position: relative; text-align: right; color: var(--mut)">{{r.c}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isTrades}}" hint-placeholder-val="{{ false }}">
+<div role="table" aria-label="Recent trades, newest first" class="num" style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; font-size: 12px">
+<div role="row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 14px 4px">
+<span role="columnheader" class="lab">Price</span>
+<span role="columnheader" class="lab" style="text-align: right">Size</span>
+<span role="columnheader" class="lab" style="text-align: right">Time</span>
+</div>
+<sc-for list="{{trades}}" as="r" hint-placeholder-count="20">
+<div role="row" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; height: 22px; flex: none; padding: 0 14px">
+<span role="cell" style="color: var({{r.v}})">{{r.a}} {{r.p}}</span>
+<span role="cell" style="text-align: right">{{r.s}}</span>
+<span role="cell" style="text-align: right; color: var(--mut)">{{r.t}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isDepth}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 0">
+<p style="margin: 0; padding: 0 14px; font-size: 15px; letter-spacing: -0.02em"><span>{{bookLead}}</span> <span style="color: var(--mut)">of the nearest 60 levels each side.</span></p>
+<div style="position: relative; flex: 1; min-height: 160px">
+<canvas ref="{{depthRef}}" role="img" aria-label="Cumulative depth chart, bids on the left and asks on the right of the mid price" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{showTicket}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Order ticket" class="plate tkt">
+<sc-if value="{{acctInTicket}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px; box-shadow: inset 0 -1px 0 var(--line)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span class="lab">Paper account · equity</span>
+<sc-if value="{{resetIdle}}" hint-placeholder-val="{{ true }}"><button class="mini" onClick="{{askReset}}">Reset to $10,000</button></sc-if>
+<sc-if value="{{resetAsk}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; gap: 6px"><button class="mini warn" onClick="{{doReset}}">Reset</button><button class="mini" onClick="{{cancelReset}}">Keep</button></span></sc-if>
+</div>
+<span class="fig" style="font-size: 26px">{{equity}}</span>
+<dl style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0">
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Balance</dt><dd class="num" style="margin: 0; font-size: 12px">{{balance}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt class="lab">Unrealised P&amp;L</dt><dd class="num" style="margin: 0; font-size: 12px; color: var({{upnlVar}})">{{upnl}}</dd></div>
+</dl>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 9px; padding: 10px 12px 12px">
+<div role="group" aria-label="Side" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--raise); border-radius: 11px; box-shadow: inset 0 0 0 1px var(--hair)">
+<button class="side long" aria-pressed="{{tk.isLong}}" onClick="{{tk.pickLong}}">Buy / Long</button>
+<button class="side short" aria-pressed="{{tk.isShort}}" onClick="{{tk.pickShort}}">Sell / Short</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div class="segs" role="group" aria-label="Order type">
+<button class="seg" aria-pressed="{{tk.isMarket}}" onClick="{{tk.pickMarket}}">Market</button>
+<button class="seg" aria-pressed="{{tk.isLimit}}" onClick="{{tk.pickLimit}}">Limit</button>
+</div>
+<div class="segs" role="group" aria-label="Size unit">
+<button class="seg num" aria-pressed="{{tk.isUsd}}" onClick="{{tk.pickUsd}}">USD</button>
+<button class="seg num" aria-pressed="{{tk.isBase}}" onClick="{{tk.pickBase}}">{{tk.base}}</button>
+</div>
+</div>
+<div class="sl">
+<div class="field">
+<label class="lab" for="pt-size-{{uid}}">Size</label>
+<div class="inpwrap"><input class="inp num" id="pt-size-{{uid}}" type="text" value="{{tk.size}}" disabled="{{tk.off}}" onChange="{{tk.setSize}}"><span class="suf num">{{tk.unit}}</span></div>
+<span class="hint num">{{tk.conv}}</span>
+</div>
+<div class="field">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><label class="lab" for="pt-lev-{{uid}}">Leverage</label><span class="num" style="font-size: 12px; font-weight: 600">{{tk.levLabel}}</span></div>
+<input id="pt-lev-{{uid}}" type="range" min="1" max="10" step="1" value="{{tk.lev}}" aria-valuetext="{{tk.levLabel}}" disabled="{{tk.off}}" onChange="{{tk.setLev}}" style="width: 100%; background-image: {{tk.levTrack}}">
+<div class="num ticks" aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 10.5px; color: var(--mut); padding: 0 5px"><span>1x</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10x</span></div>
+</div>
+</div>
+<sc-if value="{{tk.roomy}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Share of available balance" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{tk.pcts}}" as="p" hint-placeholder-count="4">
+<button class="mini num" disabled="{{tk.off}}" onClick="{{p.pick}}">{{p.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{tk.isLimit}}" hint-placeholder-val="{{ false }}">
+<div class="field">
+<label class="lab" for="pt-px-{{uid}}">Limit price</label>
+<div class="inpwrap"><input class="inp num" id="pt-px-{{uid}}" type="text" value="{{tk.px}}" disabled="{{tk.off}}" onChange="{{tk.setPx}}"><span class="suf num">USD</span></div>
+<span class="hint">Pick a price in the Order book to use it.</span>
+</div>
+</sc-if>
+<sc-if value="{{tk.compact}}" hint-placeholder-val="{{ false }}">
+<button class="mini" aria-expanded="{{tk.tpOpen}}" onClick="{{tk.toggleTp}}" style="justify-content: space-between; width: 100%">Take-profit and Stop-loss <span class="num" style="color: var(--mut)">{{tk.tpSummary}}</span></button>
+</sc-if>
+<sc-if value="{{tk.tpOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div class="field">
+<label class="lab" for="pt-tp-{{uid}}">Take-profit</label>
+<input class="inp num" id="pt-tp-{{uid}}" type="text" placeholder="Optional" value="{{tk.tp}}" disabled="{{tk.off}}" onChange="{{tk.setTp}}">
+<span class="hint num" style="color: var(--up)">{{tk.tpHint}}</span>
+</div>
+<div class="field">
+<label class="lab" for="pt-sl-{{uid}}">Stop-loss</label>
+<input class="inp num" id="pt-sl-{{uid}}" type="text" placeholder="Optional" value="{{tk.sl}}" disabled="{{tk.off}}" onChange="{{tk.setSl}}">
+<span class="hint num" style="color: var(--down)">{{tk.slHint}}</span>
+</div>
+</div>
+</sc-if>
+<dl class="est num">
+<div><dt>Estimated fill price</dt><dd>{{tk.estPx}}</dd></div>
+<sc-if value="{{tk.roomy}}" hint-placeholder-val="{{ true }}"><div><dt>Slippage</dt><dd>{{tk.slip}}</dd></div></sc-if>
+<div><dt>Fee <span style="color: var(--mut)">{{tk.feeRate}}</span></dt><dd>{{tk.fee}}</dd></div>
+<div><dt>Margin required</dt><dd>{{tk.margin}}</dd></div>
+<div><dt>Liquidation price</dt><dd style="color: var(--warn)">{{tk.liq}}</dd></div>
+</dl>
+<button class="submit" data-side="{{tk.sideKey}}" disabled="{{tk.blocked}}" aria-describedby="pt-why-{{uid}}" onClick="{{tk.place}}">{{tk.cta}}</button>
+<p id="pt-why-{{uid}}" class="note" data-kind="{{tk.whyKind}}" style="margin: 0; min-height: 17px">{{tk.why}}</p>
+<div class="num" style="display: flex; justify-content: space-between; font-size: 12px; color: var(--mut)"><span>Available</span><span style="color: var(--fg)">{{balance}}</span></div>
+</div>
+</section>
+</sc-if>
+</div>
+</div>
+
+<footer class="num" style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; padding: 2px 10px 3px; font-size: 11.5px">
+<span role="status" style="display: inline-flex; align-items: center; gap: 7px; font-weight: 500"><span aria-hidden="true" class="dot" style="background: {{statusBg}}"></span>{{status}}</span>
+<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" class="dot" style="background: var(--down)"></span>Recording {{liveTime}}</span>
+<span style="color: var(--mut)">Simulated feed, example account</span>
+<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px"><span class="lab">FPS</span><span style="min-width: 20px; text-align: right">{{fps}}</span><canvas ref="{{fpsRef}}" aria-hidden="true" style="width: 72px; height: 16px; display: block"></canvas></span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span class="lab">Frame</span><span style="min-width: 52px; text-align: right">{{frame}} ms</span><canvas ref="{{frameRef}}" aria-hidden="true" style="width: 72px; height: 16px; display: block"></canvas></span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span class="lab">Script</span><span>{{work}} ms</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span class="lab">Feed</span><span style="min-width: 70px; text-align: right">{{rate}} msg/s</span><canvas ref="{{rateRef}}" aria-hidden="true" style="width: 72px; height: 16px; display: block"></canvas></span>
+<span style="color: var(--mut)">{{batch}} msg per paint · {{drawn}} of {{candleCount}} candles</span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"layout":{"editor":"enum","options":["t1","t2","t3"],"default":"t2"},"marketState":{"editor":"enum","options":["live","stale","stress"],"default":"live"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  /* ---------- simulated session: everything on screen is a function of the playhead ---------- */
+  make(sym) {
+    const cfg = sym === 'BTC-USD' ? { base: 97240, sig: 1.1, step: 1, seed: 7 } : { base: 3418, sig: 0.07, step: 0.05, seed: 23 };
+    const TPS = 10, CT = 50, N = 4 * 3600 * TPS;
+    let a = cfg.seed * 2654435761 >>> 0;
+    const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const g = () => (r() + r() + r() + r() - 2) * 1.22;
+    const price = new Float64Array(N), vol = new Float32Array(N), msg = new Uint8Array(N);
+    let p = cfg.base, v = 1;
+    for (let i = 0; i < N; i++) {
+      v += (1 - v) * 0.0006 + (r() - 0.5) * 0.012; v = Math.max(0.4, Math.min(2.6, v));
+      const burst = r() < 0.0009 ? (r() - 0.5) * cfg.sig * 30 : 0;
+      p += g() * cfg.sig * v + burst + (cfg.base - p) * 0.00002;
+      price[i] = Math.round(p * 100) / 100;
+      vol[i] = Math.abs(g()) * 0.03 * v * v + (r() < 0.02 ? r() * 0.9 : 0);
+      msg[i] = Math.min(255, 5 + Math.floor(r() * 10 * v) + (burst ? 40 : 0));
+    }
+    const NC = N / CT, o = new Float64Array(NC), h = new Float64Array(NC), l = new Float64Array(NC), c = new Float64Array(NC), cvv = new Float32Array(NC);
+    for (let k = 0; k < NC; k++) {
+      let hi = -Infinity, lo = Infinity, vs = 0;
+      for (let i = k * CT; i < (k + 1) * CT; i++) { const x = price[i]; if (x > hi) hi = x; if (x < lo) lo = x; vs += vol[i]; }
+      o[k] = k ? price[k * CT - 1] : price[0]; h[k] = Math.max(hi, o[k]); l[k] = Math.min(lo, o[k]); c[k] = price[(k + 1) * CT - 1]; cvv[k] = vs;
+    }
+    const live = 3 * 3600 * TPS;
+    return { cfg, TPS, CT, N, price, vol, msg, o, h, l, c, v: cvv, live, head: live, prev: live, mode: 'live', playing: true, speed: 5,
+      span: 120, follow: true, right: 0, cross: null, kidx: null, drag: null, last: 0, lastDom: 0,
+      fr: new Float32Array(120), wk: new Float32Array(120), rt: new Float32Array(120), fi: 0, fps: 60, frame: 16.7, work: 0, rate: 0, racc: 0, rt0: 0, batch: 0, drawn: 0, n: 0 };
+  }
+  setTf(CT) {
+    const S = this.S, NC = Math.floor(S.N / CT), o = new Float64Array(NC), h = new Float64Array(NC), l = new Float64Array(NC), c = new Float64Array(NC), v = new Float32Array(NC);
+    for (let k = 0; k < NC; k++) {
+      let hi = -Infinity, lo = Infinity, vs = 0;
+      for (let i = k * CT; i < (k + 1) * CT; i++) { const x = S.price[i]; if (x > hi) hi = x; if (x < lo) lo = x; vs += S.vol[i]; }
+      o[k] = k ? S.price[k * CT - 1] : S.price[0]; h[k] = Math.max(hi, o[k]); l[k] = Math.min(lo, o[k]); c[k] = S.price[(k + 1) * CT - 1]; v[k] = vs;
+    }
+    Object.assign(S, { CT, o, h, l, c, v, span: 120, follow: true, snap: true, kidx: null });
+  }
+  seek(t) { const S = this.S; S.mode = 'replay'; S.head = Math.max(0, Math.min(S.live, t)); S.prev = S.head; S.snap = true; this.forceUpdate(); }
+  drawDepth() {
+    const cv = this.cDepth; if (!cv) return; const z = this.size(cv); if (!z) return;
+    const { g, W, H } = z, S = this.S, P = this.P; if (!P) return;
+    const t = Math.floor(S.head), st = S.cfg.step, Lb = Math.floor(S.price[t] / st), n = 60, bot = H - 24, top = 18, mid = W / 2;
+    const cb = [], ca = []; let sb = 0, sa = 0;
+    for (let k = 0; k < n; k++) { sb += this.level(Lb - k, t); sa += this.level(Lb + 1 + k, t); cb.push(sb); ca.push(sa); }
+    const mx = Math.max(sb, sa) * 1.08, Y = (v) => bot - v / mx * (bot - top);
+    g.clearRect(0, 0, W, H); g.font = '11px "JetBrains Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+    g.strokeStyle = P.grid; g.setLineDash([1, 5]); g.beginPath(); for (let i = 1; i <= 3; i++) { const yy = Math.round(Y(mx * i / 4)) + 0.5; g.moveTo(0, yy); g.lineTo(W, yy); } g.stroke(); g.setLineDash([]);
+    for (let side = 0; side < 2; side++) {
+      const c = side ? ca : cb, dir = side ? 1 : -1, w = (mid - 3) / n;
+      g.beginPath(); g.moveTo(mid + dir * 3, bot);
+      for (let k = 0; k < n; k++) { g.lineTo(mid + dir * (3 + k * w), Y(c[k])); g.lineTo(mid + dir * (3 + (k + 1) * w), Y(c[k])); }
+      g.strokeStyle = side ? P.down : P.up; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 1;
+      g.lineTo(mid + dir * (3 + n * w), bot); g.closePath(); g.globalAlpha = 0.16; g.fillStyle = side ? P.down : P.up; g.fill(); g.globalAlpha = 1;
+    }
+    g.fillStyle = P.line; g.fillRect(0, bot, W, 1);
+    g.fillStyle = P.mut; g.textAlign = 'left'; g.fillText(this.fp((Lb - n + 1) * st), 10, H - 11); g.fillText(mx.toFixed(0) + ' ' + (this.sym || 'BTC-USD').slice(0, 3), 10, 9);
+    g.textAlign = 'right'; g.fillText(this.fp((Lb + n) * st), W - 10, H - 11);
+    g.fillStyle = P.fg; g.textAlign = 'center'; g.fillText(this.fp(S.price[t]), mid, H - 11);
+  }
+  hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; }
+  level(L, t) {
+    const e = Math.floor((t + (L * 7) % 13) / (5 + (L & 3) * 2));
+    const x = this.hash(Math.imul(L, 73856093) ^ Math.imul(e, 19349663));
+    let s = 0.04 + 1.8 * x * x;
+    if (this.hash(Math.imul(L, 83492791)) < 0.07) s += 2.5 + 3 * x;
+    return s;
+  }
+  partial(head) {
+    const S = this.S, t = Math.floor(head), k = Math.floor(t / S.CT), a = k * S.CT;
+    const o = a ? S.price[a - 1] : S.price[0]; let h = o, l = o, v = 0;
+    for (let i = a; i <= t; i++) { const x = S.price[i]; if (x > h) h = x; if (x < l) l = x; v += S.vol[i]; }
+    return { o, h, l, c: S.price[t], v };
+  }
+  candle(k, ci, cur) { const S = this.S; return k === ci ? cur : { o: S.o[k], h: S.h[k], l: S.l[k], c: S.c[k], v: S.v[k] }; }
+
+  /* ---------- formatting ---------- */
+  fp(x) { return x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  two(n) { return (n < 10 ? '0' : '') + n; }
+  clock(t, base) { const s = Math.floor(t / this.S.TPS) + (base || 0); return this.two(Math.floor(s / 3600) % 24) + ':' + this.two(Math.floor(s / 60) % 60) + ':' + this.two(s % 60); }
+
+  /* ---------- lifecycle and the frame loop ---------- */
+  componentDidMount() { this.ensure(); this.loop = (now) => this.tick(now); this.raf = requestAnimationFrame(this.loop); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.unbind && this.unbind(); }
+  tick(now) {
+    this.raf = requestAnimationFrame(this.loop);
+    const S = this.S; if (!S.last) S.last = now;
+    const dt = Math.min(250, now - S.last); S.last = now;
+    const t0 = performance.now();
+    this.T = Math.min(S.N - 1, this.T + dt / 1000 * S.TPS); for (const k in this.M) this.M[k].live = this.T; this.check();
+    if (S.mode === 'live') S.head = S.live;
+    else if (S.playing) { S.head += dt / 1000 * S.TPS * S.speed; if (S.head >= S.live) { S.head = S.live; S.mode = 'live'; } }
+    const a = Math.floor(S.prev), b = Math.floor(S.head); let m = 0;
+    if (b > a && b - a < 4000) for (let i = a + 1; i <= b; i++) m += S.msg[i];
+    S.prev = S.head; if (m) S.batch = m; S.racc += m;
+    this.drawChart(); this.drawDepth();
+    const t1 = performance.now();
+    if (dt > 0) { S.fps += (1000 / dt - S.fps) * 0.1; S.frame += (dt - S.frame) * 0.1; }
+    S.work += (t1 - t0 - S.work) * 0.1;
+    if (now - S.rt0 >= 500) { S.rate = S.racc * 1000 / (now - S.rt0); S.racc = 0; S.rt0 = now; }
+    S.fi = (S.fi + 1) % 120; S.fr[S.fi] = dt; S.wk[S.fi] = t1 - t0; S.rt[S.fi] = S.rate;
+    const P = this.P || {};
+    this.spark(this.cFps, S.fr, (x) => x ? Math.min(70, 1000 / x) : 0, 70, P.acc);
+    this.spark(this.cFrame, S.fr, (x) => x, 40, P.acc, 16.7);
+    this.spark(this.cRate, S.rt, (x) => x, 0, P.acc);
+    if (now - S.lastDom > 33) { S.lastDom = now; this.forceUpdate(); }
+  }
+  size(cv) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return null;
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H };
+  }
+  spark(cv, ring, f, max, color, budget) {
+    if (!cv) return; const z = this.size(cv); if (!z) return; const { g, W, H } = z, S = this.S, P = this.P || {};
+    g.clearRect(0, 0, W, H);
+    let mx = max; if (!mx) { for (let i = 0; i < 120; i++) mx = Math.max(mx, f(ring[i])); mx = mx * 1.15 || 1; }
+    if (budget) { g.fillStyle = P.mut || '#888'; g.fillRect(0, H - budget / mx * H, W, 1); }
+    g.beginPath();
+    for (let i = 0; i < 120; i++) { const v = f(ring[(S.fi + 1 + i) % 120]); const x = i / 119 * W, y = H - 1 - Math.min(1, v / mx) * (H - 2); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = color || '#888'; g.lineWidth = 1.25; g.stroke();
+  }
+  palette() {
+    const S = this.S; S.n++;
+    if (this.P && this.Pt === this.theme && S.n % 30) return this.P;
+    const cs = getComputedStyle(this.cv.closest('[data-theme]')), v = (k) => cs.getPropertyValue(k).trim();
+    this.Pt = this.theme;
+    return this.P = { panel: v('--panel'), fg: v('--fg'), mut: v('--mut'), up: v('--up'), down: v('--down'), onup: v('--onup'), ondown: v('--ondown'), grid: v('--grid'), line: v('--line'), acc: v('--acc'), bg: v('--bg'), warn: v('--warn'), onwarn: v('--onwarn'), onacc: v('--onacc'), l1: v('--l1'), l2: v('--l2'), l3: v('--l3') };
+  }
+  rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); }
+  body(g, x, y, w, h) { w >= 5 && h >= 4 && g.roundRect ? g.roundRect(x, y, w, h, 1.5) : g.rect(x, y, w, h); }
+  nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+
+  drawChart() {
+    const S = this.S, cv = this.cv; if (!cv) return; const z = this.size(cv); if (!z) return;
+    const { g, W, H } = z, P = this.palette(), mono = '11px "JetBrains Mono", ui-monospace, monospace';
+    const AX = 78, TB = 22, pw = W - AX, ph = H - TB, volH = Math.round(ph * 0.17), prH = ph - volH - 10;
+    const head = S.head, ci = Math.floor(head / S.CT), cur = this.partial(head);
+    const span = S.span, maxR = ci + 1 + span * 0.04;
+    if (!S.follow && S.right >= maxR) S.follow = true;
+    const right = S.follow ? maxR : S.right, left = right - span, cw = pw / span;
+    const i0 = Math.max(0, Math.floor(left)), i1 = Math.min(ci, Math.ceil(right));
+    let lo = Infinity, hi = -Infinity, vmax = 0;
+    for (let k = i0; k <= i1; k++) { const c = this.candle(k, ci, cur); if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; if (c.v > vmax) vmax = c.v; }
+    if (!isFinite(lo)) { lo = cur.l; hi = cur.h; vmax = cur.v || 1; }
+    for (const L of this.lines(this.sym)) if (L.k !== 'liq' && Math.abs(L.p / cur.c - 1) < 0.008) { if (L.p < lo) lo = L.p; if (L.p > hi) hi = L.p; }
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad * 2.2;
+    if (S.ylo == null || S.snap) { S.ylo = lo; S.yhi = hi; S.snap = false; } else { S.ylo += (lo - S.ylo) * 0.2; S.yhi += (hi - S.yhi) * 0.2; }
+    const y = (p) => (S.yhi - p) / (S.yhi - S.ylo) * prH, x = (k) => (k - left + 0.5) * cw;
+    S.geo = { pw, prH, ph, left, cw, ci, W, H };
+    g.fillStyle = P.panel; g.fillRect(0, 0, W, H);
+    g.font = mono; g.textBaseline = 'middle';
+    /* grid and axes */
+    const ps = this.nice((S.yhi - S.ylo) / 7);
+    g.strokeStyle = P.grid; g.lineWidth = 1; g.setLineDash([1, 5]); g.beginPath();
+    for (let p = Math.ceil(S.ylo / ps) * ps; p < S.yhi; p += ps) { const yy = Math.round(y(p)) + 0.5; g.moveTo(0, yy); g.lineTo(pw, yy); }
+    const steps = [1, 2, 6, 12, 24, 60, 120, 360, 720]; let ts = 720; for (const s of steps) if (s * cw >= 96) { ts = s; break; }
+    for (let k = Math.ceil(left / ts) * ts; k < right; k += ts) if (k >= 0) { const xx = Math.round((k - left) * cw) + 0.5; g.moveTo(xx, 0); g.lineTo(xx, ph); }
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle = P.line; g.fillRect(pw, 0, 1, ph); g.fillRect(0, ph, W, 1); g.fillRect(0, prH + 5, pw, 1);
+    g.fillStyle = P.mut; g.textAlign = 'left';
+    for (let p = Math.ceil(S.ylo / ps) * ps; p < S.yhi; p += ps) { const yy = y(p); if (yy > 8 && yy < prH - 4) g.fillText(this.fp(p), pw + 11, yy); }
+    g.textAlign = 'center';
+    for (let k = Math.ceil(left / ts) * ts; k < right; k += ts) { const xx = (k - left) * cw; if (k >= 0 && xx > 30 && xx < pw - 30) g.fillText(this.clock(k * S.CT, 32400), xx, ph + 12); }
+    /* candles and volume: two fills per colour, however many candles */
+    const bw = Math.max(1, Math.floor(cw * 0.72)), thin = cw < 3;
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      for (let k = i0; k <= i1; k++) {
+        const c = this.candle(k, ci, cur), up = c.c >= c.o; if ((up ? 0 : 1) !== pass) continue;
+        const cx = Math.round(x(k)), yh = y(c.h), yl = y(c.l);
+        g.rect(cx, yh, 1, Math.max(1, yl - yh));
+        if (!thin) { const yt = y(Math.max(c.o, c.c)), yb = y(Math.min(c.o, c.c)); this.body(g, cx - (bw >> 1), yt, bw, Math.max(1, yb - yt)); }
+      }
+      g.fillStyle = pass ? P.down : P.up; g.fill();
+      g.beginPath();
+      for (let k = i0; k <= i1; k++) {
+        const c = this.candle(k, ci, cur), up = c.c >= c.o; if ((up ? 0 : 1) !== pass) continue;
+        const vh = Math.max(1, c.v / vmax * (volH - 4)), vx = Math.round(x(k)) - (bw >> 1);
+        if (bw >= 4) { const d = Math.min(bw, 5), nd = Math.max(1, Math.round(vh / (d + 2))), dx = vx + ((bw - d) >> 1); for (let j = 0; j < nd; j++) { const dy = ph - 3 - j * (d + 2) - d; g.roundRect ? g.roundRect(dx, dy, d, d, d / 2) : g.rect(dx, dy, d, d); } }
+        else g.rect(vx, ph - vh, Math.max(1, bw), vh);
+      }
+      g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1;
+    }
+    S.drawn = Math.max(0, i1 - i0 + 1);
+    /* the forming candle glows while live */
+    if (S.mode === 'live' && ci >= i0 && ci <= i1 && cw >= 3) {
+      const c = cur, up = c.c >= c.o, cx = Math.round(x(ci)), yt = y(Math.max(c.o, c.c)), yb = y(Math.min(c.o, c.c));
+      g.save(); g.shadowColor = up ? P.up : P.down; g.shadowBlur = 14; g.fillStyle = up ? P.up : P.down;
+      g.beginPath(); g.rect(cx, y(c.h), 1, Math.max(1, y(c.l) - y(c.h))); this.body(g, cx - (bw >> 1), yt, bw, Math.max(1, yb - yt)); g.fill(); g.restore();
+    }
+    /* Position and Order lines, labelled on the price axis */
+    this.drawLines(g, P, y, pw, prH, AX);
+    /* last price */
+    const lp = cur.c, ly = Math.round(y(lp)), upc = lp >= cur.o;
+    if (ly > 0 && ly < prH) {
+      if (S.mode === 'live') { const gr = g.createLinearGradient(0, 0, pw, 0); gr.addColorStop(0, 'rgba(90,160,255,0)'); gr.addColorStop(0.4, P.l1); gr.addColorStop(0.8, P.l2); gr.addColorStop(1, P.l3); g.strokeStyle = gr; g.lineWidth = 1.5; } else { g.strokeStyle = P.mut; g.setLineDash([2, 3]); }
+      if (S.mode === 'live') { g.save(); g.shadowColor = P.l2; g.shadowBlur = 8; }
+      g.beginPath(); g.moveTo(0, ly + 0.5); g.lineTo(pw, ly + 0.5); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+      if (S.mode === 'live') {
+        g.restore();
+        const dx = Math.min(pw - 8, Math.round(x(ci)) + Math.max(6, cw * 0.6)), ph2 = this.rm ? 0 : (performance.now() % 1400) / 1400;
+        if (!this.rm) { g.beginPath(); g.arc(dx, ly + 0.5, 4 + ph2 * 10, 0, Math.PI * 2); g.globalAlpha = (1 - ph2) * 0.45; g.fillStyle = P.l3; g.fill(); g.globalAlpha = 1; }
+        g.beginPath(); g.arc(dx, ly + 0.5, 4, 0, Math.PI * 2); g.fillStyle = P.l3; g.fill();
+        g.beginPath(); g.arc(dx, ly + 0.5, 1.5, 0, Math.PI * 2); g.fillStyle = P.panel; g.fill();
+      }
+      g.fillStyle = upc ? P.up : P.down; this.rr(g, pw + 5, ly - 10, AX - 10, 20, 7);
+      g.fillStyle = upc ? P.onup : P.ondown; g.textAlign = 'left'; g.fillText(this.fp(lp), pw + 11, ly);
+    }
+    /* crosshair */
+    let ck = null, cy = null;
+    if (S.kidx != null) { ck = Math.max(i0, Math.min(i1, S.kidx)); const c = this.candle(ck, ci, cur); cy = y(c.c); }
+    else if (S.cross && S.cross.x < pw && S.cross.y < ph) { ck = Math.max(0, Math.min(ci, Math.floor(left + S.cross.x / cw))); cy = S.cross.y; }
+    S.ck = ck;
+    if (ck != null) {
+      const cx = Math.round(x(ck)) + 0.5;
+      g.strokeStyle = P.mut; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, ph); if (cy < prH) { g.moveTo(0, Math.round(cy) + 0.5); g.lineTo(pw, Math.round(cy) + 0.5); } g.stroke(); g.setLineDash([]);
+      g.fillStyle = P.fg;
+      if (cy < prH) { this.rr(g, pw + 5, cy - 10, AX - 10, 20, 7); }
+      const tx = Math.max(36, Math.min(pw - 36, cx)); this.rr(g, tx - 36, ph + 2, 72, TB - 4, 7);
+      g.fillStyle = P.panel; g.textAlign = 'left';
+      if (cy < prH) g.fillText(this.fp(S.yhi - cy / prH * (S.yhi - S.ylo)), pw + 11, cy);
+      g.textAlign = 'center'; g.fillText(this.clock(ck * S.CT, 32400), tx, ph + 12);
+    }
+  }
+
+  /* ---------- pointer, wheel and keyboard on the chart ---------- */
+  bind(cv) {
+    const S = this.S, pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const move = (e) => { const p = pos(e); S.cross = p; S.kidx = null;
+      if (S.drag && S.geo) { const r = S.drag.right - (p.x - S.drag.x) / S.geo.cw; S.follow = false; S.right = Math.max(S.span * 0.5, r); } };
+    const down = (e) => { const p = pos(e); if (!S.geo) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); S.drag = { x: p.x, right: S.follow ? S.geo.left + S.span : S.right }; };
+    const up = () => { S.drag = null; };
+    const leave = () => { S.cross = null; S.drag = null; };
+    const wheel = (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * 0.0015), pos(e).x); };
+    const key = (e) => { const G = S.geo; if (!G) return; let used = true;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1); S.kidx = Math.max(0, Math.min(G.ci, (S.kidx == null ? G.ci : S.kidx) + d));
+        if (S.kidx < G.left + 1) { S.follow = false; S.right = S.kidx + S.span - 1; } else if (!S.follow && S.kidx > S.right - 1) S.right = S.kidx + 1; }
+      else if (e.key === '+' || e.key === '=') this.zoom(0.8); else if (e.key === '-') this.zoom(1.25);
+      else if (e.key === 'End') { S.follow = true; S.kidx = null; } else if (e.key === 'Escape') S.kidx = null; else used = false;
+      if (used) e.preventDefault(); };
+    cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', down); cv.addEventListener('pointerup', up); cv.addEventListener('pointerleave', leave);
+    cv.addEventListener('wheel', wheel, { passive: false }); cv.addEventListener('keydown', key);
+    this.unbind = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointerleave', leave); cv.removeEventListener('wheel', wheel); cv.removeEventListener('keydown', key); };
+  }
+  zoom(f, px) {
+    const S = this.S, G = S.geo; if (!G) return;
+    const ns = Math.max(24, Math.min(3200, S.span * f));
+    if (!S.follow) { const right = S.right, a = px == null ? right : G.left + px / G.cw; S.right = a + (right - a) * ns / S.span; }
+    S.span = ns; S.snap = true;
+  }
+
+  /* ---------- Paper account: Orders fill against the simulated Book, Positions are valued at the mid price ---------- */
+  ensure() {
+    if (this.rm == null) { try { this.rm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { this.rm = false; } }
+    if (this.M) return;
+    this.sym = this.sym || 'BTC-USD';
+    this.M = { 'BTC-USD': this.make('BTC-USD'), 'ETH-USD': this.make('ETH-USD') };
+    this.S = this.M[this.sym]; this.T = this.S.live;
+    this.uid = Math.floor(Math.random() * 1e6).toString(36);
+    this.toasts = []; this.tn = 0;
+    this.K = { side: 'long', type: 'market', unit: 'usd', size: '1,000', lev: 3, px: '', tp: '', sl: '', tpOpen: false };
+    this.seed();
+  }
+  fresh() { return { bal: 10000, pos: {}, ord: [], hist: [], peak: 10000, dd: 0, oid: 0, checked: Math.floor(this.T) }; }
+  seed() {
+    const A = this.A = this.fresh(), t = Math.floor(this.T), B = this.M['BTC-USD'].price, E = this.M['ETH-USD'].price;
+    const trip = (sym, P, win, usd, lev, t0) => {
+      let t1 = t0 + 22000, mv = P[t1] / P[t0] - 1; for (let i = t0 + 300; i < t0 + 22000; i++) { const x = P[i] / P[t0] - 1; if (Math.abs(x) >= 0.0025) { t1 = i; mv = x; break; } }
+      const hit = Math.abs(mv) >= 0.0025, long = win ? mv > 0 : mv <= 0, q = usd / P[t0];
+      this.fill(sym, long, q, P[t0], 0.0005, lev, '', t0); this.fill(sym, !long, q, P[t1], 0.0005, lev, hit ? (win ? 'Take-profit' : 'Stop-loss') : 'Closed', t1); this.mark();
+    };
+    trip('BTC-USD', B, true, 6000, 3, t - 104000);
+    trip('ETH-USD', E, true, 5000, 2, t - 80000);
+    trip('BTC-USD', B, false, 8000, 5, t - 55000);
+    trip('ETH-USD', E, true, 8000, 5, t - 27000);
+    A.hist.sort((x, y) => y.t - x.t);
+    const t0 = t - 1500; let hi = -Infinity, lo = Infinity; for (let i = t0; i <= t; i++) { if (B[i] > hi) hi = B[i]; if (B[i] < lo) lo = B[i]; }
+    this.fill('BTC-USD', true, 3000 / B[t0], B[t0], 0.0005, 3, '', t0);
+    const p = A.pos['BTC-USD']; p.tp = Math.round(Math.max(p.entry * 1.004, hi * 1.0012)); p.sl = Math.round(Math.min(p.entry * 0.997, lo * 0.9988));
+    this.fill('ETH-USD', false, 1500 / E[t - 900], E[t - 900], 0.0005, 2, '', t - 900);
+    const lim = Math.round(Math.min(B[t], lo) * 0.9985);
+    A.ord.push({ id: ++A.oid, sym: 'BTC-USD', buy: true, qty: 1000 / lim, px: lim, lev: 2, tp: null, sl: null, t: t - 420 });
+    A.checked = t; this.mark();
+  }
+  bk(sym, t) { const S = this.M[sym], st = S.cfg.step, Lb = Math.floor(S.price[t] / st); return { st, Lb, bid: Lb * st, ask: (Lb + 1) * st, mid: (Lb + 0.5) * st }; }
+  walk(sym, t, buy, qty) {
+    const b = this.bk(sym, t); let L = buy ? b.Lb + 1 : b.Lb, rem = qty, cost = 0, n = 0;
+    for (let k = 0; k < 600 && rem > 1e-12; k++) { const take = Math.min(rem, this.level(L, t)); cost += take * L * b.st; rem -= take; n++; if (rem > 1e-12) L += buy ? 1 : -1; }
+    const got = qty - rem; return { avg: got ? cost / got : (buy ? b.ask : b.bid), worst: L * b.st, levels: n, best: buy ? b.ask : b.bid };
+  }
+  liqOf(dir, size, entry, margin) { const p = dir > 0 ? (size * entry - margin) / (size * 0.995) : (margin + size * entry) / (size * 1.005); return p > 0 && isFinite(p) ? p : null; }
+  fill(sym, buy, qty, px, rate, lev, why, t) {
+    const A = this.A, dir = buy ? 1 : -1, fee = qty * px * rate; let p = A.pos[sym], closed = null, rest = qty;
+    A.bal -= fee;
+    if (p && p.dir !== dir) {
+      const c = Math.min(qty, p.size), pnl = c * (px - p.entry) * p.dir, m = p.margin * c / p.size, f = p.fees * c / p.size + fee * c / qty;
+      A.bal += Math.max(0, m + pnl);
+      closed = { sym, dir: p.dir, size: c, entry: p.entry, exit: px, pnl: Math.max(-m, pnl) - f, why: why || 'Closed', t };
+      A.hist.unshift(closed); if (A.hist.length > 60) A.hist.pop();
+      p.size -= c; p.margin -= m; p.fees -= p.fees * c / (p.size + c); rest = qty - c;
+      if (p.size < 1e-9) { delete A.pos[sym]; p = null; }
+    }
+    if (rest > 1e-9 && (!p || p.dir === dir)) {
+      const m = rest * px / lev, f = fee * rest / qty; A.bal -= m;
+      if (p) { p.entry = (p.entry * p.size + px * rest) / (p.size + rest); p.size += rest; p.margin += m; p.fees += f; p.lev = p.size * p.entry / p.margin; }
+      else A.pos[sym] = { dir, size: rest, entry: px, lev, margin: m, fees: f, tp: null, sl: null, t };
+    }
+    return closed;
+  }
+  equity() { const A = this.A, t = Math.floor(this.T); let e = A.bal, u = 0; for (const s in A.pos) { const p = A.pos[s], x = p.size * (this.bk(s, t).mid - p.entry) * p.dir; e += p.margin + x; u += x; } return { e, u }; }
+  mark() { const A = this.A, e = this.equity().e; if (e > A.peak) A.peak = e; const d = (A.peak - e) / A.peak; if (d > A.dd) A.dd = d; }
+  usd(x) { return (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  sg(x) { return (x >= 0 ? '+$' : '−$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  q(sym, x) { return x.toFixed(sym === 'BTC-USD' ? 5 : 4) + ' ' + sym.slice(0, 3); }
+  num(s) { const x = parseFloat(String(s).replace(/[,$\s]/g, '')); return isFinite(x) && x > 0 ? x : null; }
+  toast(kind, title, body) { this.toasts.push({ id: ++this.tn, kind, title, body, at: performance.now() }); if (this.toasts.length > 3) this.toasts.shift(); }
+  closeAt(sym, t, why, kind) {
+    const A = this.A, p = A.pos[sym]; if (!p) return;
+    const w = this.walk(sym, t, p.dir < 0, p.size), side = p.dir > 0 ? 'Long' : 'Short', c = this.fill(sym, p.dir < 0, p.size, w.avg, 0.0005, p.lev, why, t);
+    this.toast(kind, why + ': ' + side + ' ' + this.q(sym, c.size) + ' closed at ' + this.fp(w.avg), 'P&L ' + this.sg(c.pnl) + ' after fees · ' + sym);
+  }
+  /* every simulated Trade since the last check: resting limit Orders, Take-profit and Stop-loss trigger on the Trade, Liquidation on the mid price */
+  check() {
+    const A = this.A, t = Math.floor(this.T);
+    if (this.mstate === 'stale' || t - A.checked > 3000) { A.checked = t; return; }
+    for (let i = A.checked + 1; i <= t; i++) {
+      for (const sym in this.M) {
+        const px = this.M[sym].price[i];
+        for (let k = A.ord.length - 1; k >= 0; k--) {
+          const o = A.ord[k]; if (o.sym !== sym || !(o.buy ? px < o.px : px > o.px)) continue;
+          A.ord.splice(k, 1);
+          const had = A.pos[sym], adds = !had || had.dir === (o.buy ? 1 : -1);
+          if (adds && o.qty * o.px / o.lev > A.bal) { this.toast('info', 'Order cancelled: not enough balance', (o.buy ? 'Buy ' : 'Sell ') + this.q(sym, o.qty) + ' at ' + this.fp(o.px)); continue; }
+          this.fill(sym, o.buy, o.qty, o.px, 0.0002, o.lev, 'Closed', i);
+          const p = A.pos[sym]; if (p && p.dir === (o.buy ? 1 : -1)) { if (o.tp) p.tp = o.tp; if (o.sl) p.sl = o.sl; }
+          this.toast('fill', 'Fill: ' + (o.buy ? 'bought ' : 'sold ') + this.q(sym, o.qty) + ' at ' + this.fp(o.px), 'Limit Order · fee ' + this.usd(o.qty * o.px * 0.0002) + ' (0.02%)');
+        }
+        const p = A.pos[sym]; if (!p) continue;
+        const mid = this.bk(sym, i).mid, liq = this.liqOf(p.dir, p.size, p.entry, p.margin);
+        if (liq && (p.dir > 0 ? mid <= liq : mid >= liq)) this.closeAt(sym, i, 'Liquidation', 'liq');
+        else if (p.sl && (p.dir > 0 ? px <= p.sl : px >= p.sl)) this.closeAt(sym, i, 'Stop-loss', 'sl');
+        else if (p.tp && (p.dir > 0 ? px >= p.tp : px <= p.tp)) this.closeAt(sym, i, 'Take-profit', 'tp');
+      }
+    }
+    A.checked = t; this.mark();
+  }
+  lines(sym) {
+    const A = this.A, p = A.pos[sym], out = [], base = sym.slice(0, 3);
+    if (p) {
+      const liq = this.liqOf(p.dir, p.size, p.entry, p.margin);
+      out.push({ k: 'entry', id: 'pos', p: p.entry, tag: 'ENTRY', text: (p.dir > 0 ? 'Long ' : 'Short ') + this.q(sym, p.size) + ' · ' + (Math.round(p.lev * 10) / 10) + 'x' });
+      if (p.tp) out.push({ k: 'tp', p: p.tp, tag: 'TP', text: 'Take-profit ' + this.sg(p.size * (p.tp - p.entry) * p.dir) });
+      if (p.sl) out.push({ k: 'sl', p: p.sl, tag: 'SL', text: 'Stop-loss ' + this.sg(p.size * (p.sl - p.entry) * p.dir) });
+      if (liq) out.push({ k: 'liq', p: liq, tag: 'LIQ', text: 'Liquidation' });
+    }
+    for (const o of A.ord) if (o.sym === sym) out.push({ k: 'limit', id: o.id, p: o.px, tag: 'LIMIT', text: (o.buy ? 'Buy' : 'Sell') + ' limit ' + this.q(sym, o.qty) });
+    return out;
+  }
+  drawLines(g, P, y, pw, prH, AX) {
+    const S = this.S, LN = this.lines(this.sym), tags = [], pills = [], dom = this.layout === 't3';
+    const col = { entry: [P.fg, P.panel, []], tp: [P.up, P.onup, [7, 4]], sl: [P.down, P.ondown, [7, 4]], liq: [P.warn, P.onwarn, [2, 3]], limit: [P.acc, P.onacc, [4, 4]] };
+    g.save(); g.font = '10.5px "JetBrains Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+    for (const L of LN) {
+      const yy = Math.round(y(L.p)), c = col[L.k], off = yy < 8 ? -1 : yy > prH - 8 ? 1 : 0;
+      pills.push({ y: Math.max(11, Math.min(prH - 11, yy)), c, L, off });
+      if (off) continue;
+      g.strokeStyle = c[0]; g.globalAlpha = L.k === 'entry' ? 0.75 : 1; g.setLineDash(c[2]); g.beginPath(); g.moveTo(0, yy + 0.5); g.lineTo(pw, yy + 0.5); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      tags.push({ k: L.k, id: L.id, y: yy });
+      const draw = (txt, x) => { const w = g.measureText(txt).width + 12; g.fillStyle = P.panel; this.rr(g, x, yy - 9, w, 18, 6); g.strokeStyle = c[0]; g.beginPath(); g.roundRect ? g.roundRect(x + 0.5, yy - 8.5, w - 1, 17, 6) : g.rect(x + 0.5, yy - 8.5, w - 1, 17); g.stroke(); g.fillStyle = c[0]; g.textAlign = 'left'; g.fillText(txt, x + 6, yy + 0.5); return w; };
+      const tw = g.measureText(L.tag).width + 12; draw(L.tag, pw - tw - 6);
+      if (!(dom && (L.k === 'entry' || L.k === 'limit'))) draw(L.text, 10);
+    }
+    pills.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < pills.length; i++) if (pills[i].y - pills[i - 1].y < 21) pills[i].y = pills[i - 1].y + 21;
+    for (let i = pills.length - 1; i >= 0; i--) { const max = i === pills.length - 1 ? prH - 11 : pills[i + 1].y - 21; if (pills[i].y > max) pills[i].y = max; }
+    g.font = '11px "JetBrains Mono", ui-monospace, monospace';
+    for (const q of pills) {
+      g.fillStyle = q.c[0]; this.rr(g, pw + 5, q.y - 10, AX - 10, 20, 7); g.fillStyle = q.c[1]; g.textAlign = 'left'; g.fillText(this.fp(q.L.p), pw + 11, q.y);
+      if (q.off) { const txt = q.L.tag + (q.off < 0 ? ' ↑' : ' ↓'), w = g.measureText(txt).width + 12; g.fillStyle = P.panel; this.rr(g, pw - w - 6, q.y - 9, w, 18, 6); g.fillStyle = q.c[0]; g.fillText(txt, pw - w, q.y + 0.5); }
+    }
+    g.restore(); S.tags = tags;
+  }
+  place() {
+    const e = this.est, K = this.K, A = this.A, sym = this.sym, t = Math.floor(this.T); if (!e || e.block) return;
+    const buy = K.side === 'long';
+    if (K.type === 'market' || e.cross) {
+      const w = this.walk(sym, t, buy, e.qty), c = this.fill(sym, buy, e.qty, w.avg, 0.0005, K.lev, 'Closed', t), p = A.pos[sym];
+      if (p && p.dir === (buy ? 1 : -1)) { if (e.tp) p.tp = e.tp; if (e.sl) p.sl = e.sl; }
+      this.toast('fill', 'Fill: ' + (buy ? 'bought ' : 'sold ') + this.q(sym, e.qty) + ' at ' + this.fp(w.avg), (c ? 'P&L ' + this.sg(c.pnl) + ' after fees · ' : '') + 'Market Order across ' + w.levels + (w.levels === 1 ? ' Level' : ' Levels') + ' · fee ' + this.usd(e.qty * w.avg * 0.0005));
+      this.setState({ btab: 'pos' });
+    } else {
+      A.ord.push({ id: ++A.oid, sym, buy, qty: e.qty, px: e.px, lev: K.lev, tp: e.tp, sl: e.sl, t });
+      this.toast('info', 'Limit Order resting: ' + (buy ? 'buy ' : 'sell ') + this.q(sym, e.qty) + ' at ' + this.fp(e.px), 'It fills when a Trade prints through ' + this.fp(e.px));
+      this.setState({ btab: 'ord' });
+    }
+    K.tp = ''; K.sl = ''; this.mark();
+  }
+  pt(st) {
+    const A = this.A, K = this.K, sym = this.sym, base = sym.slice(0, 3), lay = this.layout, t = Math.floor(this.T), now = performance.now();
+    const replay = this.S.mode !== 'live', mode = replay ? 'replay' : this.mstate;
+    const offNote = mode === 'replay' ? 'Paper trading is off in Replay. Open Positions are still checked against the live Market.' : mode === 'stress' ? 'Paper trading is off in Stress mode. Open Positions are still checked against the live Market.' : mode === 'stale' ? sym + ' is Stale. Orders are refused, and Fills, Take-profits, Stop-losses and Liquidations wait until the Book is rebuilt.' : '';
+    const off = !!offNote, b = this.bk(sym, t), buy = K.side === 'long', dir = buy ? 1 : -1, eq = this.equity();
+    /* the ticket's estimate */
+    const sizeN = this.num(K.size), pxN = this.num(K.px), isLimit = K.type === 'limit';
+    const ref = isLimit && pxN ? pxN : (buy ? b.ask : b.bid), qty = sizeN ? (K.unit === 'usd' ? sizeN / ref : sizeN) : 0;
+    const cross = isLimit && pxN ? (buy ? pxN >= b.ask : pxN <= b.bid) : false, taker = !isLimit || cross;
+    const w = qty ? this.walk(sym, t, buy, qty) : null, fillPx = qty ? (taker ? w.avg : pxN || ref) : ref;
+    const slipBp = qty && taker ? Math.abs(w.avg - w.best) / w.best * 1e4 : 0, fee = qty * fillPx * (taker ? 0.0005 : 0.0002), usdSize = qty * fillPx;
+    const had = A.pos[sym], opp = had && had.dir !== dir, redu = opp ? Math.min(qty, had.size) : 0, addQ = qty - redu;
+    const margin = addQ * fillPx / K.lev, liq = addQ > 1e-9 ? this.liqOf(dir, addQ, fillPx, margin) : null;
+    const tp = this.num(K.tp), sl = this.num(K.sl);
+    let why = '', kind = '';
+    if (off) { why = offNote; kind = 'block'; }
+    else if (!sizeN) { why = 'Enter a size.'; kind = 'block'; }
+    else if (isLimit && !pxN) { why = 'Enter a limit price, or pick one in the Order book.'; kind = 'block'; }
+    else if (usdSize < 10) { why = 'The smallest Order is $10.'; kind = 'block'; }
+    else if (margin + fee > A.bal + 1e-6) { why = 'Needs ' + this.usd(margin + fee) + ' of Margin and fees; ' + this.usd(A.bal) + ' is available.'; kind = 'block'; }
+    else if (tp && (buy ? tp <= fillPx : tp >= fillPx)) { why = 'Take-profit must be ' + (buy ? 'above' : 'below') + ' the fill price for a ' + (buy ? 'long.' : 'short.'); kind = 'block'; }
+    else if (sl && (buy ? sl >= fillPx : sl <= fillPx)) { why = 'Stop-loss must be ' + (buy ? 'below' : 'above') + ' the fill price for a ' + (buy ? 'long.' : 'short.'); kind = 'block'; }
+    else if (sl && liq && (buy ? sl <= liq : sl >= liq)) { why = 'Stop-loss is beyond the Liquidation price, so it would never trigger.'; kind = 'block'; }
+    else if (opp) { why = addQ > 1e-9 ? 'Closes your ' + (had.dir > 0 ? 'long' : 'short') + ' and opens a ' + (buy ? 'long' : 'short') + ' with the rest.' : redu >= had.size - 1e-9 ? 'Closes your ' + (had.dir > 0 ? 'long' : 'short') + ' Position.' : 'Reduces your ' + (had.dir > 0 ? 'long' : 'short') + ' Position.'; kind = 'info'; }
+    else if (cross) { why = 'This price crosses the Book, so the Order fills at once as a taker.'; kind = 'info'; }
+    else if (had) { why = 'Adds to your ' + (buy ? 'long' : 'short') + ' Position.'; kind = 'info'; }
+    this.est = { block: kind === 'block', qty, px: pxN, cross, tp, sl };
+    if (!this.tf) {
+      const K2 = () => this.K, up = (f) => (e) => { f(e); this.forceUpdate(); };
+      this.tf = {
+        pickLong: up(() => { K2().side = 'long'; }), pickShort: up(() => { K2().side = 'short'; }),
+        pickMarket: up(() => { K2().type = 'market'; }), pickLimit: up(() => { const k = K2(); k.type = 'limit'; if (!this.num(k.px)) { const bb = this.bk(this.sym, Math.floor(this.T)); k.px = this.fp(k.side === 'long' ? bb.bid : bb.ask); } }),
+        pickUsd: up(() => this.unit('usd')), pickBase: up(() => this.unit('base')),
+        setSize: up((e) => { K2().size = e.target.value; }), setPx: up((e) => { K2().px = e.target.value; }), setTp: up((e) => { K2().tp = e.target.value; }), setSl: up((e) => { K2().sl = e.target.value; }),
+        setLev: up((e) => { K2().lev = +e.target.value; }), toggleTp: up(() => { K2().tpOpen = !K2().tpOpen; }), place: up(() => this.place()),
+        pct: [25, 50, 75, 100].map((x) => up(() => { const k = K2(), bb = this.bk(this.sym, Math.floor(this.T)), u = Math.floor(this.A.bal * k.lev * x / 100 * 0.998); k.size = k.unit === 'usd' ? u.toLocaleString('en-US') : (u / bb.mid).toFixed(5); }))
+      };
+    }
+    const TF = this.tf, compact = lay === 't3', pctOf = (x) => ((x / fillPx - 1) * 100 * 1).toFixed(2);
+    const tk = Object.assign({}, TF, {
+      isLong: buy, isShort: !buy, isMarket: !isLimit, isLimit, isUsd: K.unit === 'usd', isBase: K.unit !== 'usd', base, off,
+      size: K.size, unit: K.unit === 'usd' ? 'USD' : base, conv: qty ? '≈ ' + (K.unit === 'usd' ? this.q(sym, qty) : this.usd(usdSize)) + (K.lev > 1 && lay !== 't3' ? ' · ' + this.usd(margin) + ' Margin' : '') : ' ',
+      px: K.px, lev: K.lev, levLabel: K.lev + 'x', levTrack: 'linear-gradient(90deg, var(--fg) ' + ((K.lev - 1) / 9 * 100).toFixed(1) + '%, var(--raise) ' + ((K.lev - 1) / 9 * 100).toFixed(1) + '%)',
+      roomy: !compact, compact, tpOpen: !compact || K.tpOpen, tpSummary: tp || sl ? (tp ? this.fp(tp) : '—') + ' / ' + (sl ? this.fp(sl) : '—') : 'Optional', toggleTp: TF.toggleTp,
+      tp: K.tp, sl: K.sl, tpHint: tp && qty ? this.sg(addQ * (tp - fillPx) * dir) + ' (' + (dir * pctOf(tp) >= 0 ? '+' : '−') + Math.abs(pctOf(tp)).toFixed(2) + '%)' : ' ', slHint: sl && qty ? this.sg(addQ * (sl - fillPx) * dir) + ' (' + (dir * pctOf(sl) >= 0 ? '+' : '−') + Math.abs(pctOf(sl)).toFixed(2) + '%)' : ' ',
+      estPx: qty ? this.fp(fillPx) + (compact && taker ? ' · ' + slipBp.toFixed(1) + ' bp' : '') : '—', slip: qty ? (taker ? slipBp.toFixed(1) + ' bp · ' + w.levels + (w.levels === 1 ? ' Level' : ' Levels') : 'None: rests in the Book') : '—',
+      feeRate: taker ? '0.05% taker' : '0.02% maker', fee: qty ? this.usd(fee) : '—', margin: qty ? this.usd(margin) : '—', liq: qty ? (liq ? this.fp(liq) : addQ > 1e-9 ? 'None at 1x' : '—') : '—',
+      sideKey: buy ? 'long' : 'short', blocked: kind === 'block', cta: (buy ? 'Buy / Long ' : 'Sell / Short ') + base + (isLimit && !cross ? ' at limit' : ''), why: why || ' ', whyKind: kind,
+      pcts: [25, 50, 75, 100].map((x, i) => ({ label: x + '%', pick: TF.pct[i] }))
+    });
+    /* Positions, Orders, history, stats */
+    const go = (s) => () => { if (this.sym !== s) this.fns.pickSym[s === 'BTC-USD' ? 0 : 1](); };
+    const positions = Object.keys(A.pos).map((s) => { const p = A.pos[s], mid = this.bk(s, t).mid, u = p.size * (mid - p.entry) * p.dir, lq = this.liqOf(p.dir, p.size, p.entry, p.margin);
+      return { sym: s, go: go(s), side: p.dir > 0 ? 'Long' : 'Short', sideVar: p.dir > 0 ? '--up' : '--down', lev: (Math.round(p.lev * 10) / 10) + 'x', size: this.q(s, p.size), entry: this.fp(p.entry), mid: this.fp(mid), pnl: this.sg(u), pct: (u >= 0 ? '+' : '−') + Math.abs(u / p.margin * 100).toFixed(2) + '%', pnlVar: u >= 0 ? '--up' : '--down', margin: this.usd(p.margin), liq: lq ? this.fp(lq) : 'None at 1x', tp: p.tp ? this.fp(p.tp) : '—', sl: p.sl ? this.fp(p.sl) : '—', dis: off, aria: 'Close ' + s + ' Position at the market', close: () => { if (!this.est || this.pt_off) return; this.closeAt(s, Math.floor(this.T), 'Closed', 'fill'); this.mark(); this.forceUpdate(); } }; });
+    this.pt_off = off;
+    const orders = A.ord.map((o) => { const mid = this.bk(o.sym, t).mid; return { sym: o.sym, go: go(o.sym), side: o.buy ? 'Buy' : 'Sell', sideVar: o.buy ? '--up' : '--down', lev: o.lev + 'x', size: this.q(o.sym, o.qty), px: this.fp(o.px), away: ((o.px / mid - 1) * 100 >= 0 ? '+' : '−') + Math.abs((o.px / mid - 1) * 100).toFixed(2) + '%', tp: o.tp ? this.fp(o.tp) : '—', sl: o.sl ? this.fp(o.sl) : '—', t: this.clock(o.t, 32400), aria: 'Cancel ' + (o.buy ? 'buy' : 'sell') + ' limit Order at ' + this.fp(o.px), cancel: () => { const i = this.A.ord.indexOf(o); if (i >= 0) { this.A.ord.splice(i, 1); this.toast('info', 'Order cancelled', (o.buy ? 'Buy ' : 'Sell ') + this.q(o.sym, o.qty) + ' at ' + this.fp(o.px)); this.forceUpdate(); } } }; });
+    const history = A.hist.map((h) => ({ sym: h.sym, side: h.dir > 0 ? 'Long' : 'Short', sideVar: h.dir > 0 ? '--up' : '--down', size: this.q(h.sym, h.size), entry: this.fp(h.entry), exit: this.fp(h.exit), pnl: this.sg(h.pnl), pnlVar: h.pnl >= 0 ? '--up' : '--down', why: h.why, t: this.clock(h.t, 32400) }));
+    const n = A.hist.length, wins = A.hist.filter((h) => h.pnl > 0).length, best = n ? Math.max.apply(null, A.hist.map((h) => h.pnl)) : 0, worst = n ? Math.min.apply(null, A.hist.map((h) => h.pnl)) : 0, ret = (eq.e - 10000) / 100, real = A.hist.reduce((a, h) => a + h.pnl, 0);
+    const stats = [
+      { k: 'Total return', val: (ret >= 0 ? '+' : '−') + Math.abs(ret).toFixed(2) + '%', v: ret >= 0 ? '--up' : '--down', sub: this.sg(eq.e - 10000) + ' on $10,000' },
+      { k: 'Realised P&L', val: this.sg(real), v: real >= 0 ? '--up' : '--down', sub: n + ' closed ' + (n === 1 ? 'trade' : 'trades') + ', after fees' },
+      { k: 'Win rate', val: n ? Math.round(wins / n * 100) + '%' : '—', v: '--fg', sub: wins + ' won, ' + (n - wins) + ' lost' },
+      { k: 'Best trade', val: n ? this.sg(best) : '—', v: best >= 0 ? '--up' : '--down', sub: ' ' },
+      { k: 'Worst trade', val: n ? this.sg(worst) : '—', v: worst >= 0 ? '--up' : '--down', sub: ' ' },
+      { k: 'Max drawdown', val: '−' + (A.dd * 100).toFixed(2) + '%', v: '--fg', sub: 'from an equity peak of ' + this.usd(A.peak) }
+    ];
+    if (!this.pf) this.pf = {
+      bt: ['pos', 'ord', 'hist', 'stats'].map((x) => () => this.setState({ btab: x, blotOpen: true })),
+      toggleBlot: () => this.setState({ blotOpen: !this.blotIsOpen }), toggleSheet: () => this.setState({ blotOpen: !this.blotIsOpen }),
+      askReset: () => this.setState({ resetAsk: true }), cancelReset: () => this.setState({ resetAsk: false }),
+      doReset: () => { this.A = this.fresh(); this.toasts = []; this.toast('info', 'Paper account reset to $10,000', 'Positions, Orders and history cleared'); this.setState({ resetAsk: false, btab: 'pos' }); }
+    };
+    const bt = st.btab || 'pos', blotOpen = st.blotOpen == null ? lay !== 't3' : st.blotOpen; this.blotIsOpen = blotOpen;
+    const np = positions.length, no = orders.length;
+    this.toasts = this.toasts.filter((x) => now - x.at < 8000);
+    const kv = { fill: '--acc', tp: '--up', sl: '--down', liq: '--warn', info: '--mut' };
+    const lt = this.layout === 't3' ? (this.S.tags || []).filter((x) => x.k === 'entry' || x.k === 'limit') : [];
+    const chips = lt.map((x) => {
+      if (x.k === 'entry') { const p = A.pos[sym]; if (!p) return null; const u = p.size * (b.mid - p.entry) * p.dir, row = positions.find((r) => r.sym === sym);
+        return { top: (x.y - 13) + 'px', side: p.dir > 0 ? 'Long' : 'Short', sideVar: p.dir > 0 ? '--up' : '--down', text: this.q(sym, p.size) + ' · ' + (Math.round(p.lev * 10) / 10) + 'x', pnl: this.sg(u), pnlVar: u >= 0 ? '--up' : '--down', actLabel: 'Close', aria: row.aria, act: row.close, dis: off }; }
+      const i = A.ord.findIndex((o) => o.id === x.id); if (i < 0) return null; const o = A.ord[i];
+      return { top: (x.y - 13) + 'px', side: o.buy ? 'Buy limit' : 'Sell limit', sideVar: o.buy ? '--up' : '--down', text: this.q(sym, o.qty), pnl: o.lev + 'x', pnlVar: '--mut', actLabel: 'Cancel', aria: orders[i].aria, act: orders[i].cancel, dis: false };
+    }).filter(Boolean);
+    return Object.assign({}, this.pf, {
+      layout: lay, isT3: lay === 't3', uid: this.uid, tk, positions, orders, history, stats, chips,
+      equity: this.usd(eq.e), balance: this.usd(A.bal), upnl: this.sg(eq.u), upnlVar: eq.u >= 0 ? '--up' : '--down', openCount: np + (np === 1 ? ' Position' : ' Positions') + (no ? ' · ' + no + (no === 1 ? ' Order' : ' Orders') : ''),
+      showBlot: lay !== 't3' || blotOpen, blotOpen, sheetOpen: lay === 't3' && blotOpen, acctInBlot: lay !== 't2', acctInTicket: lay === 't2',
+      blotToggleLabel: lay === 't3' ? 'Close Paper account panel' : blotOpen ? 'Collapse Positions drawer' : 'Expand Positions drawer', blotRot: lay === 't3' || !blotOpen ? '180deg' : '0deg',
+      btabs: [['pos', 'Positions', np], ['ord', 'Orders', no], ['hist', 'History', n], ['stats', 'Stats', '']].map((x, i) => ({ label: x[1], n: x[2], on: bt === x[0], pick: this.pf.bt[i] })),
+      isPos: bt === 'pos', isOrd: bt === 'ord', isHist: bt === 'hist', isStats: bt === 'stats', noPos: !np, noOrd: !no, noHist: !n,
+      offNote: lay === 't1' && st.tab !== 'trade' ? offNote : lay === 't3' ? offNote : '', resetAsk: !!st.resetAsk, resetIdle: !st.resetAsk,
+      showTicket: lay !== 't1' || st.tab === 'trade', mktSolo: lay === 't1' && st.tab === 'trade' ? 'tabs' : 'full',
+      toasts: this.toasts.map((x) => ({ title: x.title, body: x.body, v: kv[x.kind], close: () => { this.toasts = this.toasts.filter((y) => y !== x); this.forceUpdate(); } })),
+      toastBottom: replay ? '92px' : '34px',
+      conn: mode === 'stale' ? 'stale' : 'live', connVar: mode === 'stale' ? '--down' : '--up'
+    });
+  }
+  unit(u) { const K = this.K, b = this.bk(this.sym, Math.floor(this.T)), n = this.num(K.size); if (K.unit === u) return; if (n) K.size = u === 'usd' ? Math.round(n * b.mid).toLocaleString('en-US') : (n / b.mid).toFixed(5); K.unit = u; }
+  usePx(p) { const K = this.K; K.type = 'limit'; K.px = this.fp(p); if (this.layout === 't1') this.setState({ tab: 'trade' }); else this.forceUpdate(); }
+
+  /* ---------- values for the markup ---------- */
+  renderVals() {
+    this.ensure();
+    const S = this.S, st = this.state || {}, theme = st.theme || this.props.theme || 'dark'; this.theme = theme; this.layout = this.props.layout || 't1'; this.mstate = this.props.marketState || 'live';
+    if (!this.fns) {
+      const set = (k) => (el) => { if (el === this[k]) return; if (k === 'cv') { this.unbind && this.unbind(); this.unbind = null; if (el) this.bind(el); } this[k] = el; };
+      this.fns = {
+        chartRef: set('cv'), depthRef: set('cDepth'), fpsRef: set('cFps'), frameRef: set('cFrame'), rateRef: set('cRate'),
+        toggleTheme: () => this.setState({ theme: this.theme === 'dark' ? 'light' : 'dark' }),
+        pickTab: ['book', 'trades', 'depth', 'trade'].map((x) => () => this.setState({ tab: x })),
+        pickTf: [10, 50, 300, 600].map((x) => () => { this.setTf(x); this.forceUpdate(); }),
+        toggleReplay: () => { const S = this.S; if (S.mode === 'live') { S.playing = true; this.seek(S.live - 3000); } else this.fns.goLive(); },
+        toStart: () => this.seek(0), back10: () => this.seek(this.S.head - 100), fwd10: () => this.seek(this.S.head + 100),
+        zoomIn: () => this.zoom(0.7), zoomOut: () => this.zoom(1.4),
+        showAll: () => { const S = this.S; S.span = Math.min(3200, Math.floor(S.head / S.CT) + 40); S.follow = true; S.snap = true; },
+        latest: () => { const S = this.S; S.follow = true; S.span = 120; S.kidx = null; S.snap = true; },
+        togglePlay: () => { const S = this.S; if (S.mode === 'live') { S.mode = 'replay'; S.playing = false; } else S.playing = !S.playing; this.forceUpdate(); },
+        goLive: () => { const S = this.S; S.mode = 'live'; S.playing = true; S.head = S.live; S.prev = S.head; this.forceUpdate(); },
+        scrub: (e) => { const S = this.S; S.mode = 'replay'; S.head = Math.min(S.live, +e.target.value); S.prev = S.head; S.snap = true; this.forceUpdate(); },
+        pickSpeed: [1, 5, 20].map((x) => () => { const S = this.S; S.speed = x; if (S.mode === 'live') { S.mode = 'replay'; S.head = Math.max(0, S.live - 600 * S.TPS / 2); S.prev = S.head; S.snap = true; } S.playing = true; this.forceUpdate(); }),
+        pickSym: ['BTC-USD', 'ETH-USD'].map((x) => () => { if (this.sym === x) return; this.sym = x; const S = this.S = this.M[x]; S.mode = 'live'; S.playing = true; S.head = S.live; S.prev = S.head; S.snap = true; this.K.px = ''; this.K.tp = ''; this.K.sl = ''; this.forceUpdate(); })
+      };
+    }
+    const F = this.fns, t = Math.floor(S.head), lastP = S.price[t], ci = Math.floor(t / S.CT), cur = this.partial(S.head);
+    let hi = cur.h, lo = cur.l, vs = cur.v; for (let k = 0; k < ci; k++) { if (S.h[k] > hi) hi = S.h[k]; if (S.l[k] < lo) lo = S.l[k]; vs += S.v[k]; }
+    const ch = (lastP / S.price[0] - 1) * 100, upv = lastP >= cur.o;
+    const step = S.cfg.step, Lb = Math.floor(lastP / step), n = this.layout === 't3' ? 6 - (this.K.tpOpen ? 2 : 0) - (this.K.type === 'limit' ? 2 : 0) : this.layout === 't2' ? 10 : 16, asks = [], bids = []; let ca = 0, cb = 0;
+    for (let k = 0; k < n; k++) { const sa = this.level(Lb + 1 + k, t), sb = this.level(Lb - k, t); ca += sa; cb += sb;
+      asks.push({ p: this.fp((Lb + 1 + k) * step), s: sa.toFixed(4), c: ca.toFixed(4), cum: ca }); bids.push({ p: this.fp((Lb - k) * step), s: sb.toFixed(4), c: cb.toFixed(4), cum: cb }); }
+    const mx = Math.max(ca, cb); for (const r of asks.concat(bids)) r.w = (r.cum / mx * 100).toFixed(1) + '%';
+    /* a level whose size jumps by more than half flashes and fades over 0.6 s; the price pill does the same on every new trade price */
+    const nowT = performance.now(), seen = S.seen || (S.seen = new Map()), fl = S.fl || (S.fl = new Map());
+    const flash = (rows, side) => rows.forEach((r) => { const was = seen.get(r.p); if (was !== undefined && Math.abs(r.s - was) > Math.max(0.6, was * 0.5) && !this.rm) fl.set(r.p, nowT); seen.set(r.p, r.s);
+      const a = Math.max(0, 1 - (nowT - (fl.get(r.p) || -1e9)) / 450); r.fl = a > 0 ? 'color-mix(in srgb, var(' + side + ') ' + Math.round(a * 40) + '%, transparent)' : 'transparent'; });
+    flash(asks, '--down'); flash(bids, '--up'); if (seen.size > 4000) { seen.clear(); fl.clear(); }
+    if (S.lastP !== lastP) { if (S.lastP != null && !this.rm) { S.tickT = nowT; S.tickUp = lastP > S.lastP; } S.lastP = lastP; }
+    const ta = Math.max(0, 1 - (nowT - (S.tickT || -1e9)) / 600);
+    for (const r of asks.concat(bids)) { const pv = this.num(r.p); r.use = () => this.usePx(pv); r.aria = 'Use ' + r.p + ' as the limit price'; }
+    asks.reverse();
+    const rk = S.ck != null ? S.ck : ci, rc = this.candle(Math.min(rk, ci), ci, cur);
+    const live = S.mode === 'live', sym = this.sym || 'BTC-USD';
+    S.peak = Math.max(S.peak || 0, S.fps); const fpsR = Math.round(S.fps), okp = S.fps >= S.peak * 0.93, bidPct = Math.round(cb / (ca + cb) * 100), pct = (S.head / S.live * 100).toFixed(2);
+    const tabList = [['book', 'Order book'], ['trades', 'Trades'], ['depth', 'Depth']].concat(this.layout === 't1' ? [['trade', 'Trade']] : []), tabNow = tabList.some((x) => x[0] === st.tab) ? st.tab : 'book';
+    return Object.assign({}, F, this.pt(st), {
+      statusBg: live ? 'var(--live)' : S.playing ? 'var(--acc)' : 'var(--mut)',
+      track: 'linear-gradient(90deg, var(--l1), var(--l2) ' + (pct * 0.55).toFixed(2) + '%, var(--l3) ' + pct + '%, var(--raise) ' + pct + '%)',
+      perfLead: okp ? 'Holding ' + fpsR + ' frames a second.' : 'Down to ' + fpsR + ' frames a second.',
+      perfRest: okp ? 'Script takes ' + S.work.toFixed(1) + ' ms of each frame.' : 'Frames are taking ' + S.frame.toFixed(1) + ' ms, script ' + S.work.toFixed(1) + ' ms.',
+      bookLead: 'Bids hold ' + bidPct + '%', bookRest: 'of the top ' + n + ' levels.',
+      bb: bids[0].p, ba: asks[n - 1].p, sym, replaying: !live,
+      tickBg: ta > 0 ? 'color-mix(in srgb, var(' + (S.tickUp ? '--up' : '--down') + ') ' + Math.round(ta * 20) + '%, transparent)' : 'transparent',
+      tab: tabNow, isBook: tabNow === 'book', isTrades: tabNow === 'trades', isDepth: tabNow === 'depth',
+      tabs: tabList.map((x, i) => ({ label: x[1], on: tabNow === x[0], pick: F.pickTab[i] })),
+      tfs: [[10, '1s'], [50, '5s'], [300, '30s'], [600, '1m']].map((x, i) => ({ label: x[1], on: S.CT === x[0], pick: F.pickTf[i] })),
+      tf: ({ 10: '1s', 50: '5s', 300: '30s', 600: '1m' })[S.CT],
+      trades: Array.from({ length: 30 }, (_, i) => t - i).filter((i) => i > 0).map((i) => { const up = S.price[i] >= S.price[i - 1]; return { p: this.fp(S.price[i]), s: S.vol[i].toFixed(4), t: this.clock(i, 32400) + '.' + (i % 10), v: up ? '--up' : '--down', a: up ? '\u25B2' : '\u25BC' }; }),
+      theme, themeLabel: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      symbols: ['BTC-USD', 'ETH-USD'].map((x, i) => ({ label: x, on: x === sym, pick: F.pickSym[i] })),
+      last: this.fp(lastP), lastVar: upv ? '--up' : '--down', chg: (ch >= 0 ? '▲ +' : '▼ −') + Math.abs(ch).toFixed(2) + '%', chgVar: ch >= 0 ? '--up' : '--down',
+      hi: this.fp(hi), lo: this.fp(lo), vol: vs.toFixed(1) + ' ' + sym.slice(0, 3),
+      status: live ? (this.mstate === 'stale' ? 'STALE' : this.mstate === 'stress' ? 'STRESS' : 'LIVE') : S.playing ? 'REPLAY ' + S.speed + 'x' : 'PAUSED', statusVar: live ? '--up' : S.playing ? '--acc' : '--mut',
+      ro: { t: this.clock(rk * S.CT, 32400), o: this.fp(rc.o), h: this.fp(rc.h), l: this.fp(rc.l), c: this.fp(rc.c), v: rc.v.toFixed(3), cv: rc.c >= rc.o ? '--up' : '--down' },
+      following: S.follow, chartLabel: 'Candlestick chart of ' + sym + ', with volume. Arrow keys move the crosshair, plus and minus zoom, End returns to the latest candle.',
+      group: step.toFixed(2), asks, bids, spread: step.toFixed(2),
+      showPause: live || S.playing, showPlay: !(live || S.playing), playLabel: live || S.playing ? 'Pause' : 'Play',
+      speeds: [1, 5, 20].map((x, i) => ({ label: x + 'x', on: S.speed === x, pick: F.pickSpeed[i] })),
+      liveInt: Math.floor(S.live), headInt: t, headTime: this.clock(S.head), liveTime: this.clock(S.live), isLive: live,
+      fps: Math.round(S.fps), frame: S.frame.toFixed(1), work: S.work.toFixed(1), rate: Math.round(S.rate).toLocaleString('en-US'), batch: S.batch,
+      candleCount: (Math.floor(S.live / S.CT) + 1).toLocaleString('en-US'), drawn: S.drawn
+    });
+  }
+}
+</script>
+</body>
+</html>

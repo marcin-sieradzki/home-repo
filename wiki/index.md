@@ -14,6 +14,7 @@ The home repo's shared memory, kept by the `chief-of-staff` skill and by hand. E
 
 - [github-and-ci.md](github-and-ci.md): merge rules and each repo's CI rules on attribution.
 - [testing.md](testing.md): where long runs go, and how to test each repo.
+- [browser-performance.md](browser-performance.md): how to measure UI performance head to head, and what made live DOM updates cheaper (2026-12-12).
 
 ## Infrastructure
 

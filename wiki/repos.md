@@ -9,6 +9,8 @@ All claims below as of 2026-11-24 unless dated otherwise.
 | mylder | Live map of Copenhagen's buses, S-tog, metro and trains | Next.js 16, React 19, Effect, deck.gl | mylder.marcinsieradzki.com |
 | fsd-simulator | Self-driving simulator, planned in the Perron and Mylder style (repo created 2026-11-24) | not decided as of 2026-11-24 | not deployed |
 | live-market-view | Live crypto market view: hand-drawn canvas candlesticks, a per-frame batched order book, replay, measured rendering performance. Design chosen 2026-12-02 (direction D, in `designs/live-market-view/`) | not decided as of 2026-12-02 | not deployed |
+| routescope | Solana swap app: live Jupiter quotes, route diagram, simulation before the wallet signs, demo wallet. Design chosen 2026-12-14 (in `designs/routescope/`) | static React app + one Vercel function proxying Solana RPC (decided 2026-12-14); `@solana/web3.js`, `ethers.js` | not deployed |
+| unpacked | A Solana wallet explained in plain words for newcomers: tokens, staking, app permissions with revoke, demo wallet. Design chosen 2026-12-14 (in `designs/unpacked/`) | static React app + one Vercel function proxying Solana RPC (decided 2026-12-14) | not deployed |
 
 ## How they depend on each other
 

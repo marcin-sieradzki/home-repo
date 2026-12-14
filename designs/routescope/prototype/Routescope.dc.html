@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Routescope, crypto look</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Schibsted+Grotesk:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: {{W}}px; height: {{H}}px; box-sizing: border-box; background: {{pageBg}}; color: {{t.text}}; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; overflow: hidden">
+  <header style="position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; padding: {{headPad}}; border-bottom: 1px solid {{t.line}}; background: {{t.headBg}}">
+    <span aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: {{t.accentGrad}}; box-shadow: {{t.markGlow}}; color: {{t.accentInk}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 14h4c3.4 0 3.4-6.5 7-6.5h7M9 14c3.4 0 3.4 6.5 7 6.5h7"></path></svg></span>
+    <span style="font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -.01em">Routescope</span>
+    <sc-if value="{{desk}}" hint-placeholder-val="{{ true }}"><span style="margin-left: 6px; height: 30px; padding: 0 12px 0 9px; border-radius: 999px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.muted}}; font-size: 12px; display: flex; align-items: center; gap: 7px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><sc-if value="{{motion}}" hint-placeholder-val="{{ true }}"><circle cx="7" cy="7" r="3" fill="none" stroke="{{t.accent}}" stroke-width="1.4"><animate attributeName="r" values="3;6.6" dur="1.8s" repeatCount="indefinite"></animate><animate attributeName="opacity" values=".9;0" dur="1.8s" repeatCount="indefinite"></animate></circle></sc-if><circle cx="7" cy="7" r="3" fill="{{t.accent}}"></circle></svg><span style="color: {{t.text}}; font-weight: 600">Live</span>Solana mainnet · slot <span style="font-family: 'JetBrains Mono', monospace; color: {{t.text}}">{{slot}}</span></span></sc-if>
+    <span style="flex: 1"></span>
+    <button type="button" onClick="{{openSettings}}" aria-label="Swap settings" style="flex: none; width: 44px; height: 44px; border-radius: 14px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.text}}; cursor: pointer; display: grid; place-items: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"></path></svg>
+    </button>
+    <sc-if value="{{deskNone}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{startDemo}}" style="flex: none; height: 44px; padding: 0 16px 0 13px; border-radius: 999px; border: 1px solid {{t.line2}}; background: {{t.chip}}; color: {{t.text}}; font: 600 14px 'Schibsted Grotesk', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.accentText}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 001.7 3h11a2 2 0 001.7-3L14 9.5V3M7.5 15h9"></path></svg>Try with a demo wallet</button>
+    </sc-if>
+    <button type="button" onClick="{{toggleConn}}" aria-label="{{connAria}}" style="flex: none; height: 44px; padding: {{connPad}}; border-radius: 999px; border: 1px solid {{connBorder}}; background: {{connBg}}; color: {{connInk}}; box-shadow: {{connShadow}}; font: 600 14px 'Schibsted Grotesk', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 8px">
+      <sc-if value="{{real}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: {{t.avatar}}; box-shadow: inset 0 0 0 2px {{t.avatarRing}}"></span></sc-if><sc-if value="{{demoDisc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: {{t.demoBadge}}; color: {{t.demoBadgeInk}}; display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 001.7 3h11a2 2 0 001.7-3L14 9.5V3M7.5 15h9"></path></svg></span></sc-if><span style="font-family: {{connFont}}; font-size: {{connSize}}; white-space: nowrap">{{connLabel}}</span>
+    </button>
+    <button type="button" onClick="{{toggleTheme}}" aria-label="Switch to {{otherTheme}} theme" style="flex: none; width: 44px; height: 44px; border-radius: 14px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.text}}; cursor: pointer; display: grid; place-items: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{themeIcon}}"></path></svg>
+    </button>
+  </header>
+
+  <sc-if value="{{demo}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: relative; z-index: 1; flex: none; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: {{demoPad}}; background: {{t.demoBg}}; border-bottom: 1px solid {{t.demoLine}}; font-size: 13.5px">
+      <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: {{t.demoBadge}}; color: {{t.demoBadgeInk}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 001.7 3h11a2 2 0 001.7-3L14 9.5V3M7.5 15h9"></path></svg></span>
+      <span style="flex: 1; min-width: 0; line-height: 1.35"><span style="font-weight: 600; color: {{t.demoInk}}">Demo wallet · nothing is sent</span><sc-if value="{{desk}}" hint-placeholder-val="{{ true }}"><span style="margin-left: 12px; color: {{t.text2}}">Balances, signing and confirmation are simulated, so you can try a swap from start to finish.</span></sc-if></span>
+      <button type="button" onClick="{{exitDemo}}" style="flex: none; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center"><span style="display: flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.demoLine}}; background: {{t.demoBtn}}; color: {{t.text}}; font: 600 13px 'Schibsted Grotesk', sans-serif; white-space: nowrap">Exit demo</span></button>
+    </div>
+  </sc-if>
+
+  <div style="position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: {{t.scroll}} transparent; box-sizing: border-box; padding: {{bodyPad}}; display: flex; flex-direction: {{dir}}; gap: {{colGap}}; align-items: flex-start">
+    <div style="flex: {{leftFlex}}; width: {{leftW}}; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <section aria-label="Swap" style="box-sizing: border-box; width: 100%; background: {{t.hero}}; border: 1px solid transparent; border-radius: 26px; padding: {{heroPad}}; display: flex; flex-direction: column; gap: 6px; box-shadow: {{t.heroShadow}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px">
+          <h1 style="margin: 0; font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -.01em">Swap</h1>
+          <span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; border-radius: 999px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.muted}}; font-size: 12px">
+            <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><sc-if value="{{motion}}" hint-placeholder-val="{{ true }}"><circle cx="7" cy="7" r="3" fill="none" stroke="{{t.accent}}" stroke-width="1.4"><animate attributeName="r" values="3;6.6" dur="1.8s" repeatCount="indefinite"></animate><animate attributeName="opacity" values=".9;0" dur="1.8s" repeatCount="indefinite"></animate></circle></sc-if><circle cx="7" cy="7" r="3" fill="{{t.accent}}"></circle></svg>
+            <span>New quote in</span>
+            <span style="position: relative; flex: none; width: 32px; height: 32px; display: grid; place-items: center">
+              <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="18" cy="18" r="14" fill="none" stroke="{{t.track}}" stroke-width="3.5"></circle><circle cx="18" cy="18" r="14" fill="none" stroke="{{t.accent}}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="{{ringOff}}" transform="rotate(-90 18 18)" style="transition: stroke-dashoffset 1s linear"></circle></svg>
+              <span style="position: relative; font: 500 10.5px 'JetBrains Mono', monospace; color: {{t.text}}">{{left}}s</span>
+            </span>
+          </span>
+        </div>
+        <div style="box-sizing: border-box; width: 100%; background: {{t.well}}; border: 1px solid {{payBorder}}; border-radius: 20px; padding: 12px 14px 14px">
+          <div style="display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: 12px; color: {{t.muted}}"><label for="pay" style="font-weight: 500">You pay</label><sc-if value="{{connected}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 6px; align-items: center"><span>Balance <span style="font-family: 'JetBrains Mono', monospace; color: {{t.text}}">{{fromBal}}</span></span><button type="button" onClick="{{half}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid {{t.line2}}; background: {{t.chip}}; color: {{t.accentText}}; font: 600 12px 'Schibsted Grotesk', sans-serif; cursor: pointer">Half</button><button type="button" onClick="{{max}}" style="min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid {{t.line2}}; background: {{t.chip}}; color: {{t.accentText}}; font: 600 12px 'Schibsted Grotesk', sans-serif; cursor: pointer">Max</button></span></sc-if></div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+            <input id="pay" inputmode="decimal" value="{{amtText}}" onChange="{{typeAmt}}" style="flex: 1; min-width: 0; width: 100%; box-sizing: border-box; border: 0; background: transparent; color: {{t.text}}; font: 600 {{amtSize}} 'Familjen Grotesk', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; padding: 0; outline-offset: 4px">
+            <button type="button" onClick="{{pickFrom}}" aria-label="Change token you pay, now {{from.sym}}" style="flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px 0 7px; border-radius: 23px; border: 1px solid {{t.line2}}; background: {{t.tokBtn}}; box-shadow: {{t.tokShadow}}; color: {{t.text}}; font: 600 16px 'Schibsted Grotesk', sans-serif; cursor: pointer"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: {{from.grad}}; box-shadow: {{t.discShadow}}; color: {{from.ink}}; display: grid; place-items: center; font: 600 15px 'Familjen Grotesk', sans-serif">{{from.glyph}}</span>{{from.sym}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-top: 6px"><span style="color: {{t.muted}}; font-family: 'JetBrains Mono', monospace">{{payUsd}}</span><sc-if value="{{short}}" hint-placeholder-val="{{ false }}"><span style="color: {{t.neg}}; font-weight: 600">More than your balance</span></sc-if></div>
+        </div>
+        <div style="display: flex; justify-content: center; margin: -17px 0; position: relative; z-index: 1">
+          <button type="button" onClick="{{flip}}" aria-label="Swap the two tokens" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{t.line2}}; background: {{t.solid}}; box-shadow: {{t.flipShadow}}; color: {{t.accentText}}; cursor: pointer; display: grid; place-items: center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"></path></svg></button>
+        </div>
+        <div style="box-sizing: border-box; width: 100%; background: {{t.well}}; border: 1px solid {{t.line}}; border-radius: 20px; padding: 12px 14px 14px">
+          <div style="display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: 12px; color: {{t.muted}}"><span style="font-weight: 500">You receive</span><sc-if value="{{connected}}" hint-placeholder-val="{{ true }}"><span>Balance <span style="font-family: 'JetBrains Mono', monospace; color: {{t.text}}">{{toBal}}</span></span></sc-if></div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+            <output style="flex: 1; min-width: 0; font: 600 {{amtSize}} 'Familjen Grotesk', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; padding: 3px 6px; margin: -3px 0 -3px -6px; border-radius: 10px; background: {{outFlash}}; transition: background .8s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{outText}}</output>
+            <button type="button" onClick="{{pickTo}}" aria-label="Change token you receive, now {{to.sym}}" style="flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px 0 7px; border-radius: 23px; border: 1px solid {{t.line2}}; background: {{t.tokBtn}}; box-shadow: {{t.tokShadow}}; color: {{t.text}}; font: 600 16px 'Schibsted Grotesk', sans-serif; cursor: pointer"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: {{to.grad}}; box-shadow: {{t.discShadow}}; color: {{to.ink}}; display: grid; place-items: center; font: 600 15px 'Familjen Grotesk', sans-serif">{{to.glyph}}</span>{{to.sym}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+          </div>
+          <div style="font-size: 12px; color: {{t.muted}}; margin-top: 6px; font-family: 'JetBrains Mono', monospace">{{getUsd}}</div>
+        </div>
+        <button type="button" onClick="{{toggleInv}}" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 6px; border: 0; background: none; color: {{t.text}}; font: 500 13px 'JetBrains Mono', monospace; cursor: pointer; text-align: left"><span>{{rate}}</span><span style="flex: none; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: {{t.chip}}; color: {{t.muted}}; font: 500 12px 'Schibsted Grotesk', sans-serif"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"></path></svg>Flip rate</span></button>
+        <dl style="box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid {{t.line}}; display: grid; grid-template-columns: 1fr auto; gap: 9px 12px; font-size: 13px; align-items: center">
+          <dt style="color: {{t.muted}}">Price impact</dt><dd style="margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; color: {{impactInk}}"><span style="padding: 2px 8px; border-radius: 999px; background: {{impactBg}}; font: 600 11px 'Schibsted Grotesk', sans-serif">{{impactTag}}</span>{{impact}}</dd>
+          <dt style="color: {{t.muted}}">Minimum received</dt><dd style="margin: 0; text-align: right; font-family: 'JetBrains Mono', monospace">{{minOut}}</dd>
+          <dt style="color: {{t.muted}}">Slippage limit</dt><dd style="margin: 0; text-align: right; font-family: 'JetBrains Mono', monospace">{{slipLabel}}</dd>
+          <dt style="color: {{t.muted}}">Network + priority fee</dt><dd style="margin: 0; text-align: right; font-family: 'JetBrains Mono', monospace">{{netFee}}</dd>
+        </dl>
+        <button type="button" onClick="{{primary}}" disabled="{{primaryOff}}" style="height: 56px; border-radius: 18px; border: 0; background: {{primaryBg}}; box-shadow: {{primaryShadow}}; color: {{primaryInk}}; font: 600 17px 'Schibsted Grotesk', sans-serif; letter-spacing: -.005em; cursor: {{primaryCursor}}">{{primaryLabel}}</button>
+        <sc-if value="{{notConnected}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{startDemo}}" style="flex: none; height: 46px; border-radius: 16px; border: 1px solid {{t.line2}}; background: {{t.chip}}; color: {{t.text}}; font: 600 15px 'Schibsted Grotesk', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{t.accentText}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.8 18a2 2 0 001.7 3h11a2 2 0 001.7-3L14 9.5V3M7.5 15h9"></path></svg>Try with a demo wallet</button>
+        </sc-if>
+        <sc-if value="{{notConnected}}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 4px 6px 0; color: {{t.muted}}; font-size: 12px; line-height: 1.5; text-align: center">Quotes and routes work without a wallet. Connect to see your balances, simulate and swap. No wallet? The demo wallet lets you try every step, and nothing is sent.</p>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{connected}}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="wl" style="box-sizing: border-box; width: 100%; background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: 16px; box-shadow: {{t.cardShadow}}; backdrop-filter: blur(16px)">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px"><h2 id="wl" style="margin: 0; font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 17px">Wallet<sc-if value="{{demo}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: {{t.demoTagBg}}; color: {{t.demoInk}}; font: 600 11.5px 'Schibsted Grotesk', sans-serif; letter-spacing: 0; vertical-align: middle; white-space: nowrap">Demo</span></sc-if></h2><span style="font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 24px; letter-spacing: -.02em">{{walletTotal}}</span></div>
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{chains}}" as="c" hint-placeholder-count="2">
+              <div style="padding: 11px 12px; border-radius: 16px; background: {{t.well}}; border: 1px solid {{t.line}}">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span aria-hidden="true" style="flex: none; width: 34px; height: 34px; border-radius: 17px; background: {{c.grad}}; box-shadow: {{t.discShadow}}; color: {{c.ink}}; display: grid; place-items: center; font: 600 15px 'Familjen Grotesk', sans-serif">{{c.glyph}}</span>
+                  <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 14px">{{c.name}}</span><span style="display: block; font-size: 12px; color: {{t.muted}}">{{c.assets}}</span></span>
+                  <span style="flex: none; text-align: right"><span style="display: block; font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 14px">{{c.total}}</span><span style="display: block; font-family: 'JetBrains Mono', monospace; color: {{t.muted}}; font-size: 12px">{{c.addr}}</span></span>
+                </div>
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed {{t.line}}; font-size: 11px; line-height: 1.45; color: {{t.muted}}; font-family: 'JetBrains Mono', monospace; overflow-wrap: anywhere">{{c.via}}</div>
+              </div>
+            </sc-for>
+          </div>
+          <h3 style="margin: 16px 2px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: {{t.muted}}">Recent swaps</h3>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+              <li style="display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid {{t.line}}; font-size: 13px"><span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: {{t.chip}}; color: {{t.accentText}}; display: grid; place-items: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"></path></svg></span><span style="flex: 1; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px">{{h.text}}</span><span style="color: {{t.muted}}; font-size: 12px; white-space: nowrap">{{h.when}}</span></li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-if>
+    </div>
+
+    <div style="flex: 1; min-width: 0; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <section aria-label="Why this route" style="box-sizing: border-box; width: 100%; background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: {{cardPad}}; box-shadow: {{t.cardShadow}}; backdrop-filter: blur(16px)">
+        <div aria-hidden="true" style="display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: {{t.accentText}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5c3 0 3-7 6-7h7M8 12c3 0 3 7 6 7h7"></path></svg>Why this route</div>
+        <h2 style="margin: 0; font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: {{h2Size}}; line-height: 1.2; letter-spacing: -.01em">{{headline}}</h2>
+        <p style="margin: 8px 0 0; line-height: 1.55; color: {{t.text2}}">{{story}}</p>
+        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{compare}}" as="c" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: {{cmpCols}}; gap: 10px; align-items: center; font-size: {{cmpFont}}">
+              <span style="display: flex; align-items: center; gap: 7px; font-weight: {{c.weight}}; color: {{c.ink}}; white-space: nowrap">{{c.label}}<sc-if value="{{c.tag}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 7px; border-radius: 999px; background: {{t.posBg}}; color: {{t.pos}}; font-size: 10.5px; font-weight: 600; letter-spacing: .04em">Best</span></sc-if></span>
+              <span aria-hidden="true" style="height: 10px; border-radius: 5px; background: {{t.track}}"><span style="display: block; height: 10px; border-radius: 5px; width: {{c.w}}%; background: {{c.color}}; box-shadow: {{c.glow}}; transition: width .8s ease"></span></span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: {{c.numWeight}}; text-align: right; color: {{c.ink}}; white-space: nowrap">{{c.value}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center">
+          <span style="color: {{t.muted}}; font-size: 12px">Try a size:</span>
+          <span style="display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: {{t.well}}; border: 1px solid {{t.line}}">
+            <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+              <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.ink}}; font: 600 12.5px 'Schibsted Grotesk', sans-serif; cursor: pointer; white-space: nowrap">{{p.label}}</button>
+            </sc-for>
+          </span>
+        </div>
+      </section>
+
+      <section aria-label="Route" style="box-sizing: border-box; width: 100%; background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 22px; padding: {{cardPad}}; box-shadow: {{t.cardShadow}}; backdrop-filter: blur(16px)">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px 10px; flex-wrap: wrap">
+          <h2 style="margin: 0; font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 18px">Route <span style="color: {{t.muted}}; font-family: 'Schibsted Grotesk', sans-serif; font-weight: 400; font-size: 13px; margin-left: 4px">{{routeSub}}</span></h2>
+          <span style="color: {{t.muted}}; font-size: {{metaFont}}; font-family: 'JetBrains Mono', monospace">{{quoteMeta}}</span>
+        </div>
+        <sc-if value="{{desk}}" hint-placeholder-val="{{ true }}">
+          <svg width="100%" viewBox="0 0 800 250" aria-hidden="true" style="display: block; margin-top: 8px">
+            <defs>
+              <linearGradient id="rsFlow" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="730" y2="0"><stop offset="0" stop-color="{{t.flow1}}"></stop><stop offset="1" stop-color="{{t.flow2}}"></stop></linearGradient>
+              <linearGradient id="rsFrom" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{from.c1}}"></stop><stop offset="1" stop-color="{{from.c2}}"></stop></linearGradient>
+              <linearGradient id="rsTo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{{to.c1}}"></stop><stop offset="1" stop-color="{{to.c2}}"></stop></linearGradient>
+              <radialGradient id="rsGloss" cx=".32" cy=".2" r=".55"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".5"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></radialGradient>
+            </defs>
+            <sc-for list="{{segs}}" as="s" hint-placeholder-count="6">
+              <path d="{{s.d}}" fill="none" stroke="url(#rsFlow)" stroke-opacity="{{s.base}}" stroke-width="{{s.w}}" stroke-linecap="round"></path>
+              <path d="{{s.d}}" fill="none" stroke="{{t.flowDot}}" stroke-opacity="{{s.op}}" stroke-width="{{s.dw}}" stroke-dasharray="2 14" stroke-linecap="round">
+                <sc-if value="{{motion}}" hint-placeholder-val="{{ true }}"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="{{s.dur}}" repeatCount="indefinite"></animate></sc-if>
+              </path>
+            </sc-for>
+            <sc-for list="{{boxes}}" as="b" hint-placeholder-count="4">
+              <g opacity="{{b.op}}">
+                <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="36" rx="12" fill="{{t.chipSolid}}" stroke="{{b.stroke}}" stroke-width="{{b.sw}}"></rect>
+                <text x="{{b.tx}}" y="{{b.ty}}" text-anchor="middle" fill="{{t.text}}" font-family="Schibsted Grotesk, sans-serif" font-size="12.5" font-weight="600">{{b.label}}</text>
+                <text x="{{b.tx}}" y="{{b.ty2}}" text-anchor="middle" fill="{{t.muted}}" font-family="JetBrains Mono, monospace" font-size="10">{{b.sub}}</text>
+              </g>
+            </sc-for>
+            <sc-for list="{{mids}}" as="m" hint-placeholder-count="1">
+              <g opacity="{{m.op}}"><circle cx="{{m.cx}}" cy="{{m.cy}}" r="17" fill="{{t.chipSolid}}" stroke="{{t.accent}}" stroke-width="1.5"></circle><text x="{{m.cx}}" y="{{m.ty}}" text-anchor="middle" fill="{{t.text}}" font-family="Schibsted Grotesk, sans-serif" font-size="10" font-weight="600">{{m.label}}</text></g>
+            </sc-for>
+            <circle cx="40" cy="125" r="35" fill="none" stroke="{{from.c1}}" stroke-opacity=".35" stroke-width="1.5">
+              <sc-if value="{{motion}}" hint-placeholder-val="{{ true }}"><animate attributeName="r" values="32;39" dur="2.4s" repeatCount="indefinite"></animate><animate attributeName="stroke-opacity" values=".6;0" dur="2.4s" repeatCount="indefinite"></animate></sc-if>
+            </circle>
+            <circle cx="40" cy="125" r="30" fill="url(#rsFrom)"></circle>
+            <circle cx="40" cy="125" r="30" fill="url(#rsGloss)"></circle>
+            <text x="40" y="130" text-anchor="middle" fill="{{from.ink}}" font-family="Familjen Grotesk, sans-serif" font-size="14" font-weight="600">{{from.sym}}</text>
+            <circle cx="760" cy="125" r="35" fill="none" stroke="{{to.c1}}" stroke-opacity=".35" stroke-width="1.5"></circle>
+            <circle cx="760" cy="125" r="30" fill="url(#rsTo)"></circle>
+            <circle cx="760" cy="125" r="30" fill="url(#rsGloss)"></circle>
+            <text x="760" y="130" text-anchor="middle" fill="{{to.ink}}" font-family="Familjen Grotesk, sans-serif" font-size="13" font-weight="600">{{to.sym}}</text>
+          </svg>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: {{routeCols}}; gap: 6px; margin-top: 10px">
+          <sc-for list="{{routes}}" as="r" hint-placeholder-count="4">
+            <button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 9px 12px; border-radius: 14px; border: 1px solid {{r.border}}; background: {{r.bg}}; color: {{t.text}}; text-align: left; cursor: pointer; font: inherit">
+              <span style="font-size: 13px; line-height: 1.35; white-space: {{pathWrap}}; overflow: hidden; text-overflow: ellipsis">{{r.path}}</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 13px; text-align: right; color: {{r.ink}}">{{r.pctLabel}}</span>
+              <span aria-hidden="true" style="grid-column: 1 / -1; height: 4px; border-radius: 2px; background: {{t.track}}"><span style="display: block; height: 4px; border-radius: 2px; width: {{r.pct}}%; background: {{t.accentGrad}}; transition: width .8s ease"></span></span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+          <dl style="box-sizing: border-box; width: 100%; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; background: {{t.well}}; border: 1px solid {{t.line}}; display: grid; grid-template-columns: {{selCols}}; gap: 10px 14px; font-size: 12px">
+            <sc-for list="{{selRows}}" as="s" hint-placeholder-count="4">
+              <div style="min-width: 0"><dt style="color: {{t.muted}}">{{s.k}}</dt><dd style="margin: 3px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; overflow-wrap: anywhere">{{s.v}}</dd></div>
+            </sc-for>
+          </dl>
+        </sc-if>
+      </section>
+    </div>
+  </div>
+
+  <sc-if value="{{overlay}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: {{t.scrim}}; backdrop-filter: blur(6px); display: flex; align-items: {{sheetAlign}}; justify-content: center; padding: {{sheetOuter}}; box-sizing: border-box; z-index: 5">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg" style="width: 100%; max-width: {{sheetMax}}; max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: {{t.scroll}} transparent; box-sizing: border-box; background: {{t.hero}}; border: 1px solid transparent; border-radius: {{sheetRadius}}; padding: {{sheetPad}}; display: flex; flex-direction: column; gap: 14px; box-shadow: {{t.shadow}}">
+        <sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{t.line2}}; margin: -8px 0 -6px"></span></sc-if>
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 id="dlg" style="margin: 0; font-family: 'Familjen Grotesk', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -.01em">{{dlgTitle}}<sc-if value="{{demoReview}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: {{t.demoTagBg}}; color: {{t.demoInk}}; font: 600 11.5px 'Schibsted Grotesk', sans-serif; letter-spacing: 0; vertical-align: middle; white-space: nowrap">Demo</span></sc-if></h2>
+          <button type="button" onClick="{{closeDlg}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{t.line}}; background: {{t.chip}}; color: {{t.text}}; cursor: pointer; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+
+        <sc-if value="{{dlgTokens}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="tq" style="font-size: 12px; color: {{t.muted}}">Search tokens by name, or paste a mint address</label>
+            <div style="position: relative">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 15px"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+              <input id="tq" value="{{tq}}" onChange="{{typeTq}}" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 14px 0 42px; border-radius: 16px; border: 1px solid {{t.fieldLine}}; background: {{t.well}}; color: {{t.text}}; font: 15px 'Schibsted Grotesk', sans-serif">
+            </div>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{tokenList}}" as="k" hint-placeholder-count="6">
+              <li><button type="button" onClick="{{k.pick}}" style="width: 100%; box-sizing: border-box; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 10px; border-radius: 16px; border: 1px solid {{k.border}}; background: {{k.bg}}; color: {{t.text}}; cursor: pointer; font: inherit; text-align: left">
+                <span aria-hidden="true" style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: {{k.grad}}; box-shadow: {{t.discShadow}}; color: {{k.ink}}; display: grid; place-items: center; font: 600 17px 'Familjen Grotesk', sans-serif">{{k.glyph}}</span>
+                <span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.sym}} <span style="color: {{t.muted}}; font-weight: 400; font-size: 13px">{{k.name}}</span></span><span style="display: block; color: {{t.muted}}; font-family: 'JetBrains Mono', monospace; font-size: 11px">{{k.mint}}</span></span>
+                <span style="flex: none; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13px"><span style="display: block; font-weight: 500">{{k.bal}}</span><span style="display: block; color: {{t.muted}}; font-size: 12px">{{k.usd}}</span></span>
+              </button></li>
+            </sc-for>
+          </ul>
+        </sc-if>
+
+        <sc-if value="{{dlgSettings}}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div id="sl" style="font-weight: 600; margin-bottom: 8px">Slippage limit</div>
+            <div role="group" aria-labelledby="sl" style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: {{t.well}}; border: 1px solid {{t.line}}">
+              <sc-for list="{{slips}}" as="s" hint-placeholder-count="4"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex: 1; min-width: 0; min-height: 44px; border-radius: 999px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.ink}}; font: 500 13px 'JetBrains Mono', monospace; cursor: pointer">{{s.label}}</button></sc-for>
+            </div>
+            <p style="margin: 8px 2px 0; color: {{t.muted}}; font-size: 12px; line-height: 1.5">If the price moves more than this before the swap lands, it fails and only the network fee is spent.</p>
+          </div>
+          <div>
+            <div id="pf" style="font-weight: 600; margin-bottom: 8px">Priority fee</div>
+            <div role="group" aria-labelledby="pf" style="display: flex; gap: 2px; padding: 3px; border-radius: 20px; background: {{t.well}}; border: 1px solid {{t.line}}">
+              <sc-for list="{{prios}}" as="s" hint-placeholder-count="3"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex: 1; min-width: 0; min-height: 56px; border-radius: 16px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.ink}}; font: 600 13px 'Schibsted Grotesk', sans-serif; cursor: pointer"><span style="display: block">{{s.label}}</span><span style="display: block; margin-top: 2px; color: {{t.muted}}; font: 400 11px 'JetBrains Mono', monospace">{{s.sol}}</span></button></sc-for>
+            </div>
+            <p style="margin: 8px 2px 0; color: {{t.muted}}; font-size: 12px; line-height: 1.5">A higher fee gets the swap into a block sooner when the network is busy. Estimates come from recent priority fees.</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{dlgReview}}" hint-placeholder-val="{{ false }}">
+          <div style="position: relative; display: flex; flex-direction: column; border: 1px solid {{t.line}}; border-radius: 20px; background: {{t.well}}">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px">
+              <span aria-hidden="true" style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: {{from.grad}}; box-shadow: {{t.discShadow}}; color: {{from.ink}}; display: grid; place-items: center; font: 600 17px 'Familjen Grotesk', sans-serif">{{from.glyph}}</span>
+              <span style="flex: 1; min-width: 0"><span style="display: block; color: {{t.muted}}; font-size: 12px">You pay</span><span style="display: block; font: 600 22px 'Familjen Grotesk', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere">{{payLine}}</span></span>
+            </div>
+            <div aria-hidden="true" style="position: relative; height: 1px; background: {{t.line}}; margin: 0 14px"><span style="position: absolute; right: 8px; top: -14px; width: 28px; height: 28px; border-radius: 14px; background: {{t.solid}}; border: 1px solid {{t.line2}}; color: {{t.accentText}}; display: grid; place-items: center; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></span></div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px">
+              <span aria-hidden="true" style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: {{to.grad}}; box-shadow: {{t.discShadow}}; color: {{to.ink}}; display: grid; place-items: center; font: 600 17px 'Familjen Grotesk', sans-serif">{{to.glyph}}</span>
+              <span style="flex: 1; min-width: 0"><span style="display: block; color: {{t.muted}}; font-size: 12px">You receive</span><span style="display: block; font: 600 22px 'Familjen Grotesk', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere">{{getLine}}</span><span style="display: block; margin-top: 2px; color: {{t.muted}}; font-size: 12px; font-family: 'JetBrains Mono', monospace">at least {{minOut}}</span></span>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight: 600; margin-bottom: 10px">Checked before you sign</div>
+            <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+                <li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45">
+                  <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{s.bg}}; color: {{s.ink}}; display: grid; place-items: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.icon}}"></path></svg></span>
+                  <span style="min-width: 0"><span style="display: block; font-weight: 500">{{s.text}}</span><span style="display: block; color: {{t.muted}}; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; overflow-wrap: anywhere">{{s.sub}}</span></span>
+                </li>
+              </sc-for>
+            </ol>
+          </div>
+          <sc-if value="{{simDone}}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 12px 14px; border-radius: 16px; background: {{t.well}}; border: 1px solid {{t.line}}">
+              <div style="color: {{t.muted}}; font-size: 12px; margin-bottom: 6px">Simulated balance changes</div>
+              <sc-for list="{{simRows}}" as="r" hint-placeholder-count="3">
+                <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 3px 0"><span>{{r.k}}</span><span style="color: {{r.ink}}; font-weight: 500">{{r.v}}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{showSign}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{sign}}" disabled="{{signOff}}" style="flex: none; height: 56px; border-radius: 18px; border: 0; background: {{signBg}}; box-shadow: {{signShadow}}; color: {{signInk}}; font: 600 17px 'Schibsted Grotesk', sans-serif; cursor: pointer">{{signLabel}}</button>
+          </sc-if>
+          <sc-if value="{{confirmed}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="padding: 14px; border-radius: 16px; background: {{t.posBg}}; border: 1px solid {{t.posLine}}; display: flex; gap: 12px; align-items: flex-start">
+              <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {{t.pos}}; color: {{t.posInk}}; display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+              <span style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-weight: 600; color: {{t.pos}}">{{confTitle}}</span>
+                <sc-if value="{{real}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px">Signature <span style="font-family: 'JetBrains Mono', monospace">5h3Q…xV9a</span> · <a href="https://solscan.io" style="color: {{t.accentText}}; font-weight: 600">View on Solscan</a></span></sc-if>
+                <sc-if value="{{real}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">In this design nothing is sent: the wallet and chain are simulated.</span></sc-if>
+                <sc-if value="{{demo}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.5">This was a demo. Nothing was signed or sent, and no real money moved.</span></sc-if>
+                <sc-if value="{{demo}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">The demo balances and Recent swaps now show what a real swap would change. Connect your own wallet to swap for real.</span></sc-if>
+              </span>
+            </div>
+          </sc-if>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"layout":{"editor":"enum","options":["desktop","phone"],"default":"desktop"},"connected":{"editor":"boolean","default":true},"demo":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":860}}'>
+const TH = {
+  dark: { bg:'#06070B', glowA:'rgba(56,225,255,.17)', glowB:'rgba(79,125,255,.18)', glowC:'rgba(56,225,255,.07)', headBg:'rgba(6,7,11,.55)',
+    card:'linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.028))', cardShadow:'inset 0 1px 0 rgba(255,255,255,.06), 0 18px 44px rgba(0,0,0,.32)',
+    hero:'linear-gradient(180deg, #141824, #0C0F17) padding-box, linear-gradient(155deg, rgba(92,242,238,.75), rgba(255,255,255,.09) 34%, rgba(255,255,255,.07) 64%, rgba(91,124,255,.6)) border-box', heroShadow:'0 30px 80px rgba(0,0,0,.55), 0 0 70px rgba(56,200,255,.10)',
+    solid:'#141824', well:'rgba(0,0,0,.34)', chip:'rgba(255,255,255,.07)', chipSolid:'#161A26', tokBtn:'rgba(255,255,255,.09)', tokShadow:'inset 0 1px 0 rgba(255,255,255,.10)', flipShadow:'0 6px 16px rgba(0,0,0,.5)',
+    line:'rgba(255,255,255,.10)', line2:'rgba(255,255,255,.18)', fieldLine:'rgba(255,255,255,.40)', svgLine:'#2D3447', scroll:'rgba(255,255,255,.22)',
+    text:'#F3F6FC', text2:'#D5DBE8', muted:'#9CA7BB',
+    accent:'#45E6FF', accentText:'#7DEBFF', accentInk:'#03131C', accentGrad:'linear-gradient(135deg, #5CF2EE 0%, #41B4FF 55%, #5B7CFF 100%)', accentSoft:'rgba(69,230,255,.13)',
+    accentGlow:'0 12px 32px rgba(65,180,255,.36), inset 0 1px 0 rgba(255,255,255,.5)', markGlow:'0 4px 16px rgba(65,180,255,.4), inset 0 1px 0 rgba(255,255,255,.5)', barGlow:'0 0 14px rgba(69,230,255,.45)',
+    avatar:'conic-gradient(from 210deg, #5CF2EE, #5B7CFF, #9B8CFF, #5CF2EE)', avatarRing:'rgba(255,255,255,.25)', discShadow:'inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.2), 0 2px 8px rgba(0,0,0,.4)',
+    flow1:'#5CF2EE', flow2:'#5B7CFF', flowDot:'#DDFBFF', track:'rgba(255,255,255,.09)', barMuted:'rgba(255,255,255,.42)',
+    pos:'#3EE6A0', posBg:'rgba(62,230,160,.13)', posLine:'rgba(62,230,160,.35)', posInk:'#03241A', warn:'#FFC861', warnBg:'rgba(255,200,97,.14)', neg:'#FF8A7A', flash:'rgba(69,230,255,.2)',
+    demoBg:'linear-gradient(90deg, rgba(255,200,97,.20), rgba(255,200,97,.06))', demoLine:'rgba(255,200,97,.40)', demoInk:'#FFD88A', demoBadge:'#FFC861', demoBadgeInk:'#2A1B00', demoBtn:'rgba(6,7,11,.55)', demoTagBg:'rgba(255,200,97,.16)',
+    scrim:'rgba(3,4,8,.72)', shadow:'0 40px 100px rgba(0,0,0,.7)', off:'rgba(255,255,255,.09)', offInk:'#9CA7BB' },
+  light:{ bg:'#EDF0F7', glowA:'rgba(10,150,235,.22)', glowB:'rgba(80,90,235,.17)', glowC:'rgba(10,180,220,.10)', headBg:'rgba(255,255,255,.55)',
+    card:'rgba(255,255,255,.88)', cardShadow:'inset 0 1px 0 #FFFFFF, 0 14px 36px rgba(28,44,90,.08)',
+    hero:'linear-gradient(180deg, #FFFFFF, #FBFCFE) padding-box, linear-gradient(155deg, rgba(10,114,210,.7), rgba(10,114,210,.12) 34%, rgba(61,79,224,.12) 64%, rgba(61,79,224,.6)) border-box', heroShadow:'0 30px 70px rgba(30,60,140,.16), 0 2px 6px rgba(30,60,140,.06)',
+    solid:'#FFFFFF', well:'#F1F4F9', chip:'#E9EDF5', chipSolid:'#FFFFFF', tokBtn:'#FFFFFF', tokShadow:'0 2px 8px rgba(28,44,90,.10)', flipShadow:'0 4px 12px rgba(28,44,90,.14)',
+    line:'#DCE1EC', line2:'#C3CBDB', fieldLine:'#7D889E', svgLine:'#CBD3E2', scroll:'#B4BDCE',
+    text:'#0B1220', text2:'#2B3447', muted:'#4F5A70',
+    accent:'#0A6BD6', accentText:'#0A56B4', accentInk:'#FFFFFF', accentGrad:'linear-gradient(135deg, #0A72D2 0%, #2760DC 55%, #3D4FE0 100%)', accentSoft:'#E1ECFC',
+    accentGlow:'0 12px 28px rgba(30,90,220,.30), inset 0 1px 0 rgba(255,255,255,.3)', markGlow:'0 4px 14px rgba(30,90,220,.3), inset 0 1px 0 rgba(255,255,255,.3)', barGlow:'0 2px 10px rgba(30,90,220,.3)',
+    avatar:'conic-gradient(from 210deg, #19B5E6, #3D4FE0, #7A6BF0, #19B5E6)', avatarRing:'rgba(255,255,255,.7)', discShadow:'inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.14), 0 2px 6px rgba(28,44,90,.22)',
+    flow1:'#0A9BE6', flow2:'#3D4FE0', flowDot:'#0A3F96', track:'#E3E7F0', barMuted:'#7D889E',
+    pos:'#08774A', posBg:'#E0F4EA', posLine:'#A9DEC4', posInk:'#FFFFFF', warn:'#8A5200', warnBg:'#FBEFD9', neg:'#BE2D2D', flash:'#D9E8FF',
+    demoBg:'linear-gradient(90deg, #FBE7BF, #FDF3DD)', demoLine:'#DDB872', demoInk:'#6B3F00', demoBadge:'#8A5200', demoBadgeInk:'#FFFFFF', demoBtn:'#FFFFFF', demoTagBg:'#FBE7BF',
+    scrim:'rgba(16,22,40,.48)', shadow:'0 40px 90px rgba(20,35,80,.28)', off:'#E1E5EE', offInk:'#4F5A70' }
+};
+const TOK = {
+  SOL:['#7463F7','#2F36B8','#FFFFFF'], USDC:['#1F74DB','#123FA6','#FFFFFF'], JUP:['#4FE8C0','#12A88F','#04241D'], BONK:['#FFC069','#F0841F','#3A1A00'],
+  JTO:['#F5DC6A','#D1A21F','#2A1F00'], mSOL:['#FF9BD2','#E65AA8','#3A0A26'], WIF:['#E3D0AE','#A8895A','#2B1E08'], USDT:['#5BE3A8','#14A070','#03241A'], BASE:['#2B6BF0','#1640B8','#FFFFFF']
+};
+const GLYPH = { USDC:'$', mSOL:'m', JTO:'Jt', BASE:'B' };
+const disc = (k) => { const c = TOK[k] || TOK.SOL; return { glyph: GLYPH[k] || k.slice(0, 1), c1: c[0], c2: c[1], ink: c[2], grad: 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.5), rgba(255,255,255,0) 46%), linear-gradient(145deg, ' + c[0] + ', ' + c[1] + ')' }; };
+const TOKENS = [
+  { sym:'SOL', name:'Solana', mint:'So11111111111111111111111111111111111111112', price:156.20, bal:412.5, dec:2 },
+  { sym:'USDC', name:'USD Coin', mint:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', price:1.00, bal:1840, dec:2 },
+  { sym:'JUP', name:'Jupiter', mint:'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', price:0.92, bal:1250, dec:2 },
+  { sym:'JTO', name:'Jito', mint:'jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL', price:2.85, bal:612, dec:2 },
+  { sym:'mSOL', name:'Marinade staked SOL', mint:'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', price:196.40, bal:7.92, dec:4 },
+  { sym:'BONK', name:'Bonk', mint:'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', price:0.0000221, bal:50000000, dec:0 },
+  { sym:'WIF', name:'dogwifhat', mint:'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', price:1.74, bal:120, dec:2 }
+];
+const POOL = {
+  'Whirlpool':    { fee:0.0004, tvl:'$41.2M', key:'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE' },
+  'Raydium CLMM': { fee:0.0005, tvl:'$18.6M', key:'3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv' },
+  'Meteora DLMM': { fee:0.0010, tvl:'$9.4M',  key:'5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6' },
+  'SolFi':        { fee:0.0002, tvl:'$4.1M',  key:'5guD4Uz462GT4Y4gEuqyGsHZ59JGxFN4a3rF6KWguMcJ' },
+  'Sanctum':      { fee:0.0001, tvl:'$310M',  key:'5ocnV1qiCgaQR8Jb8xWnVbApfaygJ8tNoZfgPwsgx9kx' },
+  'Raydium':      { fee:0.0025, tvl:'$7.3M',  key:'58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2' }
+};
+const PLANS = {
+  s: [ { hops:['Whirlpool'], pct:100 } ],
+  m: [ { hops:['Whirlpool'], pct:45 }, { hops:['Raydium CLMM'], pct:30 }, { hops:['Meteora DLMM'], pct:15 }, { hops:['Sanctum','Whirlpool'], via:'mSOL', pct:10 } ],
+  l: [ { hops:['Whirlpool'], pct:28 }, { hops:['Raydium CLMM'], pct:22 }, { hops:['Meteora DLMM'], pct:16 }, { hops:['SolFi'], pct:14 }, { hops:['Sanctum','Whirlpool'], via:'mSOL', pct:12 }, { hops:['Raydium','Whirlpool'], via:'USDT', pct:8 } ]
+};
+const ICON = { ok:'M5 12.5l4.5 4.5L19 7.5', wait:'M12 7v5l3 2', dot:'M12 12h.01' };
+const PRIO = [['Normal',0.00002],['Fast',0.0001],['Turbo',0.0005]];
+const fmt = (v, d) => v.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d });
+const fmtAmt = (v, sym) => ((v >= 1e6 ? fmt(v / 1e6, 2) + 'M' : fmt(v, v >= 1 ? 2 : 6)) + ' ' + sym).trim();
+const short = (k) => k.slice(0, 4) + '…' + k.slice(-4);
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { theme:null, conn:null, demo:null, dbal:{}, dhist:[], from:'SOL', to:'USDC', amtText:'250', sel:null, slip:0.005, prio:1, inv:false, left:10, jit:0, shift:0, flash:false, slot:302418377, dlg:null, side:'from', tq:'', review:0 }; }
+  componentDidMount(){
+    this.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.iv = setInterval(() => {
+      this.setState(s => (s.left > 1 || s.dlg === 'review') ? { left: Math.max(1, s.left - 1), slot: s.slot + 2 } : { left: 10, slot: s.slot + 2, jit: (Math.random() - .5) * 0.0008, shift: Math.round((Math.random() - .5) * 4), flash: !this.rm });
+      clearTimeout(this.ft); this.ft = setTimeout(() => this.setState({ flash:false }), 700);
+    }, 1000);
+  }
+  componentWillUnmount(){ clearInterval(this.iv); clearTimeout(this.ft); (this.rt || []).forEach(x => clearTimeout(x)); }
+  startReview(){
+    (this.rt || []).forEach(x => clearTimeout(x));
+    const d = this.rm ? 150 : 700;
+    this.setState({ dlg:'review', review:1 });
+    this.rt = [setTimeout(() => this.setState({ review:2 }), d), setTimeout(() => this.setState({ review:3 }), d * 2)];
+  }
+  sign(p){
+    (this.rt || []).forEach(x => clearTimeout(x));
+    const d = this.rm ? 200 : 1200;
+    this.setState({ review:4 });
+    this.rt = [setTimeout(() => this.setState({ review:5 }), d), setTimeout(() => this.setState(s => {
+      const o = { review:6, conf: s.slot + 3 };
+      if (p) { const b = Object.assign({}, s.dbal); b[p.f] = (b[p.f] || 0) - p.a; b[p.t] = (b[p.t] || 0) + p.out; b.SOL = (b.SOL || 0) - p.fee; o.dbal = b; o.dhist = [{ text: p.text, when:'just now' }].concat(s.dhist); }
+      return o;
+    }), d * 2)];
+  }
+  renderVals(){
+    const theme = this.state.theme || this.props.theme || 'dark';
+    const t = TH[theme]; const desk = (this.props.layout || 'desktop') !== 'phone';
+    const real = this.state.conn == null ? (this.props.connected ?? true) : this.state.conn;
+    const demo = !real && (this.state.demo == null ? (this.props.demo ?? false) : this.state.demo);
+    const connected = real || demo;
+    const TOKS = demo ? TOKENS.map(x => Object.assign({}, x, { bal: Math.max(0, x.bal + (this.state.dbal[x.sym] || 0)) })) : TOKENS;
+    const tk = (s) => TOKS.find(x => x.sym === s);
+    const F = tk(this.state.from), T = tk(this.state.to);
+    const a = Math.max(0, parseFloat(String(this.state.amtText).replace(/,/g, '')) || 0);
+    const usdIn = a * F.price * (1 + this.state.jit);
+    const key = usdIn < 5000 ? 's' : (usdIn < 200000 ? 'm' : 'l');
+    const plan = PLANS[key].map(r => Object.assign({}, r));
+    if (plan.length > 1) { plan[0].pct += this.state.shift; plan[1].pct -= this.state.shift; }
+    const split = 0.0000148 * Math.pow(usdIn, 0.75) / 100;
+    const single = split * Math.min(15, 1 + usdIn / 3000);
+    const feeW = plan.reduce((s, r) => s + r.pct / 100 * r.hops.reduce((x, h) => x + POOL[h].fee, 0), 0);
+    const outUsd = usdIn * (1 - split - feeW);
+    const out = outUsd / T.price;
+    const minOut = out * (1 - this.state.slip);
+    const singleOut = usdIn * (1 - single - POOL['Whirlpool'].fee) / T.price;
+    const ray1 = usdIn * (1 - single * 1.25 - POOL['Raydium CLMM'].fee) / T.price;
+    const short_ = connected && a > F.bal;
+    const prioSol = PRIO[this.state.prio][1]; const netSol = 0.000005 + prioSol;
+    const viaSym = (r) => r.via === 'mSOL' ? (F.sym === 'mSOL' || T.sym === 'mSOL' ? 'SOL' : 'mSOL') : (r.via || '');
+    const routes = plan.map((r, i) => {
+      const on = this.state.sel === i;
+      const path = F.sym + ' → ' + r.hops.join(r.via ? ' → ' + viaSym(r) + ' → ' : '') + ' → ' + T.sym;
+      return { path, pct: r.pct, pctLabel: r.pct + '%', on, bg: on ? t.accentSoft : t.well, border: on ? t.accent : t.line, ink: on ? t.accentText : t.text, pick: () => this.setState({ sel: on ? null : i }) };
+    });
+    const n = plan.length; const cy = 125; const segs = [], boxes = [], mids = [];
+    plan.forEach((r, i) => {
+      const y = n === 1 ? cy : 26 + i * (198 / (n - 1));
+      const dim = this.state.sel != null && this.state.sel !== i; const selOn = this.state.sel === i;
+      const op = dim ? 0.25 : 1; const w = 2 + r.pct * 0.16;
+      const seg = (d) => segs.push({ d, w: w.toFixed(1), dw: Math.min(6, Math.max(2, w * 0.4)).toFixed(1), base: dim ? 0.1 : 0.42, op: dim ? 0.15 : 0.95, dur: (1.6 - r.pct / 120).toFixed(2) + 's' });
+      const box = (cx, bw, h, pct) => { const P = POOL[h]; boxes.push({ x: cx - bw / 2, y: y - 18, w: bw, tx: cx, ty: y - 2, ty2: y + 11, label: h, sub: (pct ? pct + '% · ' : '') + (P.fee * 100).toFixed(2) + '%', op, stroke: selOn ? t.accent : t.svgLine, sw: selOn ? 2 : 1 }); };
+      const curve = (x1, y1, x2, y2) => 'M' + x1 + ' ' + y1 + ' C' + (x1 + (x2 - x1) * .55) + ' ' + y1 + ' ' + (x2 - (x2 - x1) * .55) + ' ' + y2 + ' ' + x2 + ' ' + y2;
+      if (r.hops.length === 1) { seg(curve(70, cy, 320, y)); seg(curve(480, y, 730, cy)); box(400, 160, r.hops[0], r.pct); }
+      else { seg(curve(70, cy, 190, y)); seg('M330 ' + y + ' L383 ' + y); seg('M417 ' + y + ' L470 ' + y); seg(curve(610, y, 730, cy)); box(260, 140, r.hops[0], r.pct); box(540, 140, r.hops[1], 0); mids.push({ cx: 400, cy: y, ty: y + 4, label: viaSym(r), op }); }
+    });
+    const sel = this.state.sel != null && plan[this.state.sel] ? plan[this.state.sel] : null;
+    let selRows = [];
+    if (sel) {
+      const inA = a * sel.pct / 100; const P = POOL[sel.hops[0]];
+      selRows = [ { k:'ammKey', v: short(P.key) }, { k:'label', v: sel.hops.join(' + ') }, { k:'inAmount', v: fmtAmt(inA, F.sym) }, { k:'outAmount', v: fmtAmt(out * sel.pct / 100, T.sym) }, { k:'Pool liquidity', v: P.tvl }, { k:'Pool fee', v: (P.fee * 100).toFixed(2) + '%' } ];
+    }
+    const saved = (out - singleOut) * T.price;
+    const big = Math.max(out, singleOut, ray1);
+    const compare = [ [n > 1 ? 'Split route' : 'This route', out, true], ['Whirlpool only', singleOut, false], ['Raydium CLMM only', ray1, false] ].map(c => ({ label:c[0], value: fmt(c[1], c[1] >= 1000 ? 2 : 4) + ' ' + T.sym, w: (60 + 40 * (c[1] - Math.min(singleOut, ray1) * 0.999) / (big - Math.min(singleOut, ray1) * 0.999 || 1)).toFixed(1), color: c[2] ? t.accentGrad : t.barMuted, glow: c[2] ? t.barGlow : 'none', ink: c[2] ? t.text : t.muted, weight: c[2] ? 600 : 400, numWeight: c[2] ? 500 : 400, tag: c[2] && desk }));
+    const impPct = (split * 100).toFixed(split * 100 < 0.01 ? 3 : 2) + '%';
+    let headline, story;
+    if (key === 's') { headline = 'One pool is enough for ' + fmtAmt(a, F.sym); story = 'At this size the deepest ' + F.sym + '/' + T.sym + ' pool gives the best price on its own. Price impact is ' + impPct + ', too small to notice. Try a bigger size to watch the route split.'; }
+    else { headline = 'Your ' + fmtAmt(a, F.sym) + ' is split across ' + n + ' routes'; story = 'One pool alone would move the price ' + (single * 100).toFixed(2) + '%. Splitting keeps it at ' + impPct + ', about $' + fmt(Math.max(0, saved), 0) + ' more in your pocket. Some legs hop through ' + (key === 'l' ? 'mSOL or USDT' : 'mSOL') + ' because two cheap hops can beat one busy pool.'; }
+    const pickTok = (side) => () => this.setState({ dlg:'tokens', side, tq:'' });
+    const q = this.state.tq.toLowerCase();
+    const tokenList = TOKS.filter(x => !q || x.sym.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.mint.toLowerCase().startsWith(q)).map(x => {
+      const cur = (this.state.side === 'from' ? this.state.from : this.state.to) === x.sym; const d = disc(x.sym);
+      return { sym:x.sym, name:x.name, mint: short(x.mint), glyph: d.glyph, grad: d.grad, ink: d.ink, bal: connected ? fmtAmt(x.bal, '') : '', usd: connected ? '$' + fmt(x.bal * x.price, 2) : '$' + fmt(x.price, x.price < 0.01 ? 7 : 2), bg: cur ? t.accentSoft : 'transparent', border: cur ? t.accent : 'transparent',
+        pick: () => this.setState(s => { const other = s.side === 'from' ? s.to : s.from; const swap = other === x.sym; return s.side === 'from' ? { from:x.sym, to: swap ? s.from : s.to, dlg:null, sel:null } : { to:x.sym, from: swap ? s.to : s.from, dlg:null, sel:null }; }) };
+    });
+    const rv = this.state.review;
+    const stepDef = [
+      ['Built the swap transaction with Jupiter', 'GET /swap/v2/order · v0 transaction, 4 lookup tables'],
+      ['Simulated it on mainnet with simulateTransaction', 'ok · 186,420 compute units · slot ' + fmt(this.state.slot, 0)],
+      ['Nothing else leaves your wallet', 'only ' + F.sym + ' and the fee; no approvals, no other programs']
+    ];
+    const steps = stepDef.map((s, i) => { const done = rv > i + 1 || rv >= 3; const active = rv === i + 1; return { text:s[0], sub: done ? s[1] : (active ? 'working…' : 'waiting'), icon: done ? ICON.ok : (active ? ICON.wait : ICON.dot), bg: done ? t.posBg : (active ? t.accentSoft : t.chip), ink: done ? t.pos : (active ? t.accentText : t.muted) }; });
+    const segm = (on) => ({ bg: on ? t.accentSoft : 'transparent', border: on ? t.accent : 'transparent', ink: on ? t.accentText : t.text });
+    const slips = [0.001, 0.005, 0.01, 0.03].map(v => Object.assign({ label: (v * 100) + '%', on: this.state.slip === v, pick: () => this.setState({ slip: v }) }, segm(this.state.slip === v)));
+    const prios = PRIO.map((p, i) => Object.assign({ label:p[0], sol: fmt(p[1], 5) + ' SOL', on: this.state.prio === i, pick: () => this.setState({ prio: i }) }, segm(this.state.prio === i)));
+    const offPrimary = connected && (short_ || a <= 0);
+    const fUsd = '$' + fmt(usdIn, 2);
+    const solBal = F.sym === 'SOL' ? '−' + fmt(a + netSol, 6) : '−' + fmt(netSol, 6);
+    const pageBg = desk
+      ? 'radial-gradient(540px 440px at 230px 340px, ' + t.glowA + ', transparent 72%), radial-gradient(820px 520px at 100% -6%, ' + t.glowB + ', transparent 70%), radial-gradient(700px 360px at 62% 108%, ' + t.glowC + ', transparent 70%), ' + t.bg
+      : 'radial-gradient(380px 380px at 50% 300px, ' + t.glowA + ', transparent 72%), radial-gradient(360px 280px at 100% -4%, ' + t.glowB + ', transparent 70%), ' + t.bg;
+    const signLive = rv === 3;
+    return {
+      t, desk, phone: !desk, pageBg, W: desk ? 1280 : 390, H: desk ? 860 : 844, otherTheme: theme==='dark' ? 'light' : 'dark',
+      themeIcon: theme==='dark' ? 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z' : 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
+      toggleTheme: () => this.setState({ theme: theme==='dark' ? 'light' : 'dark' }),
+      headPad: desk ? '12px 24px' : '10px 12px', bodyPad: desk ? '20px 24px 24px' : '12px 12px 20px', dir: desk ? 'row' : 'column', colGap: desk ? '18px' : '14px',
+      heroPad: desk ? '16px' : '14px', cardPad: desk ? '18px 20px' : '16px 14px', amtSize: desk ? '38px' : '30px', cmpFont: desk ? '12.5px' : '12px', metaFont: desk ? '11.5px' : '11px', pathWrap: desk ? 'nowrap' : 'normal', routeCols: desk && n > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+      leftFlex: desk ? '0 0 420px' : 'none', leftW: desk ? '420px' : '100%', h2Size: desk ? '23px' : '19px', cmpCols: desk ? '170px 1fr 150px' : '108px 1fr 110px', selCols: desk ? 'repeat(3, minmax(0, 1fr))' : 'repeat(2, minmax(0, 1fr))',
+      slot: fmt(this.state.slot, 0), motion: !this.rm, left: this.state.left, ringOff: (88 * (1 - this.state.left / 10)).toFixed(1),
+      connected, notConnected: !connected, real, demo, deskNone: desk && !connected, demoDisc: demo && desk, demoReview: demo && this.state.dlg === 'review', demoPad: desk ? '2px 24px' : '2px 12px',
+      connAria: demo ? 'Demo wallet, exit demo' : (connected ? 'Wallet 7Fq3…pVrB, disconnect' : 'Connect wallet'),
+      connLabel: demo ? 'Demo wallet' : (connected ? (desk ? '7Fq3…pVrB' : '7Fq3…') : (desk ? 'Connect wallet' : 'Connect')),
+      connBg: connected ? t.chip : t.accentGrad, connInk: connected ? t.text : t.accentInk, connBorder: demo ? t.demoLine : (connected ? t.line : 'transparent'), connShadow: connected ? 'none' : t.accentGlow,
+      connPad: demo && !desk ? '0 11px' : (connected ? '0 14px 0 8px' : '0 18px'), connFont: real ? "'JetBrains Mono', monospace" : "'Schibsted Grotesk', sans-serif", connSize: demo && !desk ? '13px' : '14px',
+      toggleConn: () => this.setState(connected ? { conn:false, demo:false, dbal:{}, dhist:[] } : { conn:true, demo:false }),
+      startDemo: () => this.setState({ demo:true, conn:false, dbal:{}, dhist:[] }),
+      exitDemo: () => { (this.rt || []).forEach(x => clearTimeout(x)); this.setState({ demo:false, conn:false, dbal:{}, dhist:[], dlg:null, review:0 }); },
+      from: Object.assign({ sym:F.sym }, disc(F.sym)), to: Object.assign({ sym:T.sym }, disc(T.sym)),
+      fromBal: fmtAmt(F.bal, ''), toBal: fmtAmt(T.bal, ''), payBorder: short_ ? t.neg : t.line, short: short_,
+      half: () => this.setState({ amtText: String(+(F.bal / 2).toFixed(4)), sel:null }), max: () => this.setState({ amtText: String(+(F.sym === 'SOL' ? F.bal - 0.01 : F.bal).toFixed(4)), sel:null }),
+      amtText: this.state.amtText, typeAmt: (e) => this.setState({ amtText: e.target.value, sel:null }), payUsd: fUsd,
+      outText: fmt(out, out >= 1000 ? 2 : 4), outFlash: this.state.flash ? t.flash : 'transparent', getUsd: '$' + fmt(outUsd, 2) + ' · ' + (feeW * 100).toFixed(3) + '% pool fees',
+      flip: () => this.setState(s => ({ from: s.to, to: s.from, amtText: String(+(out).toFixed(out >= 1000 ? 2 : 4)), sel:null })),
+      pickFrom: pickTok('from'), pickTo: pickTok('to'),
+      rate: this.state.inv ? '1 ' + T.sym + ' = ' + fmt(T.price / F.price, 6) + ' ' + F.sym : '1 ' + F.sym + ' = ' + fmt(F.price / T.price, F.price / T.price >= 1 ? 2 : 6) + ' ' + T.sym, toggleInv: () => this.setState(s => ({ inv: !s.inv })),
+      impact: impPct, impactInk: split > 0.003 ? t.warn : t.pos, impactBg: split > 0.003 ? t.warnBg : t.posBg, impactTag: split > 0.003 ? 'High' : 'Low',
+      minOut: fmtAmt(minOut, T.sym), slipLabel: (this.state.slip * 100) + '%', netFee: fmt(netSol, 6) + ' SOL',
+      primaryLabel: !connected ? 'Connect wallet to swap' : (short_ ? 'Not enough ' + F.sym : (a <= 0 ? 'Enter an amount' : 'Review swap')),
+      primaryOff: offPrimary, primaryBg: offPrimary ? t.off : t.accentGrad, primaryInk: offPrimary ? t.offInk : t.accentInk, primaryCursor: offPrimary ? 'not-allowed' : 'pointer', primaryShadow: offPrimary ? 'none' : t.accentGlow,
+      primary: () => { if (!connected) this.setState({ conn:true }); else if (!offPrimary) this.startReview(); },
+      walletTotal: '$' + fmt(TOKS.reduce((s, x) => s + x.bal * x.price, 0) + 1347.6, 2),
+      chains: [ Object.assign({ name:'Solana', addr:'7Fq3…pVrB', assets: TOKENS.length + ' tokens', total: '$' + fmt(TOKS.reduce((s, x) => s + x.bal * x.price, 0), 2), via:'@solana/web3.js · getParsedTokenAccountsByOwner' }, disc('SOL')),
+                Object.assign({ name:'Base', addr:'0x4a1c…9e2F', assets:'0.42 ETH · 310.00 USDC', total:'$1,347.60', via:'ethers.js · getBalance + ERC-20 balanceOf' }, disc('BASE')) ],
+      history: (demo ? this.state.dhist : []).concat([ { text:'2.5 SOL → 391.24 USDC', when:'13:42' }, { text:'50M BONK → 0.94 SOL', when:'yesterday' }, { text:'40 USDC → 0.2556 SOL', when:'Dec 12' } ]).slice(0, 4),
+      headline, story, compare,
+      presets: [['10 SOL','10'],['250 SOL','250'],['5,000 SOL','5000']].map(p => Object.assign({ label:p[0], on: F.sym === 'SOL' && this.state.amtText === p[1], pick: () => this.setState({ from:'SOL', to: this.state.to === 'SOL' ? 'USDC' : this.state.to, amtText: p[1], sel:null }) }, segm(this.state.amtText === p[1]))),
+      routeSub: n + (n === 1 ? ' pool' : ' routes') + ', pick one for its pool', quoteMeta: 'Jupiter quote · contextSlot ' + fmt(this.state.slot - 1, 0) + ' · 184 ms',
+      segs, boxes, mids, routes, hasSel: !!sel, selRows,
+      overlay: !!this.state.dlg, closeDlg: () => { (this.rt || []).forEach(x => clearTimeout(x)); this.setState(demo && rv >= 6 && a > F.bal ? { dlg:null, review:0, sel:null, amtText: String(+(F.bal / 2).toFixed(F.bal >= 2 ? 2 : 4)) } : { dlg:null, review:0 }); },
+      sheetAlign: desk ? 'center' : 'flex-end', sheetOuter: desk ? '24px' : '0', sheetRadius: desk ? '26px' : '26px 26px 0 0', sheetMax: desk ? '460px' : '100%', sheetPad: desk ? '20px' : '18px 16px 20px',
+      dlgTitle: this.state.dlg === 'tokens' ? (this.state.side === 'from' ? 'You pay with' : 'You receive') : (this.state.dlg === 'settings' ? 'Swap settings' : (rv >= 6 ? 'Swap done' : 'Review swap')),
+      dlgTokens: this.state.dlg === 'tokens', dlgSettings: this.state.dlg === 'settings', dlgReview: this.state.dlg === 'review',
+      openSettings: () => this.setState({ dlg:'settings' }), tq: this.state.tq, typeTq: (e) => this.setState({ tq: e.target.value }), tokenList, slips, prios,
+      payLine: fmtAmt(a, F.sym), getLine: '≈ ' + fmtAmt(out, T.sym), steps, simDone: rv >= 3,
+      simRows: [ { k: 'SOL', v: solBal, ink: t.neg } ].concat(F.sym !== 'SOL' ? [{ k: F.sym, v: '−' + fmt(a, 4), ink: t.neg }] : []).concat([{ k: T.sym, v: '+' + fmt(out, out >= 1000 ? 2 : 4), ink: t.pos }]),
+      showSign: rv < 6, signOff: rv < 3 || rv === 4 || rv === 5, signBg: signLive ? t.accentGrad : t.off, signInk: signLive ? t.accentInk : t.offInk, signShadow: signLive ? t.accentGlow : 'none',
+      signLabel: rv < 3 ? 'Checking…' : (rv === 3 ? (demo ? 'Sign with the demo wallet' : 'Sign in wallet') : (rv === 4 ? (demo ? 'Demo wallet is signing…' : 'Waiting for your wallet…') : (demo ? 'Simulating the send…' : 'Sending, confirming…'))),
+      sign: () => { if (rv === 3) this.sign(demo ? { f:F.sym, t:T.sym, a, out, fee:netSol, text: fmtAmt(a, F.sym) + ' → ' + fmtAmt(out, T.sym) } : null); }, confirmed: rv >= 6, confSlot: fmt(this.state.conf || this.state.slot, 0),
+      confTitle: demo ? 'Demo swap complete' : 'Swap confirmed in slot ' + fmt(this.state.conf || this.state.slot, 0)
+    };
+  }
+}
+</script>
+</body>
+</html>

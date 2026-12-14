@@ -19,6 +19,10 @@ The home repo's shared memory, kept by the `chief-of-staff` skill and by hand. E
 - [testing.md](testing.md): where long runs go, and how to test each repo.
 - [browser-performance.md](browser-performance.md): how to measure UI performance head to head, and what made live DOM updates cheaper (2026-12-12).
 
+## Research
+
+- [vessel-schedule-apis.md](vessel-schedule-apis.md): carrier schedule, AIS and port data sources for a vessel schedule demo app, and what each needs (2026-11-26).
+
 ## Infrastructure
 
 - [hosting.md](hosting.md): Vercel projects and domains.

@@ -1,0 +1,52 @@
+html,
+body {
+  block-size: 100%;
+}
+
+body {
+  background: var(--perron-color-surface-inset);
+}
+
+#root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100%;
+  place-items: center;
+  padding: var(--perron-space-300);
+}
+
+.stop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--perron-space-400);
+  inline-size: min(100%, var(--perron-size-dialog-width));
+  min-inline-size: 0;
+  padding: var(--perron-space-500);
+}
+
+.stop h1,
+.departures {
+  margin: 0;
+}
+
+.stop section,
+.access {
+  inline-size: 100%;
+}
+
+.access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--perron-space-200);
+}
+
+.departures {
+  list-style: none;
+  padding: 0;
+}
+
+.departures li + li {
+  border-block-start: var(--perron-border-width-025) solid var(--perron-color-border-subtle);
+}

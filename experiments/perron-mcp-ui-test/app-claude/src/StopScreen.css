@@ -1,0 +1,40 @@
+.StopScreen {
+  display: flex;
+  justify-content: center;
+  padding: var(--perron-space-600) var(--perron-space-400);
+}
+
+.StopScreen-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--perron-space-600);
+  inline-size: 100%;
+  max-inline-size: var(--perron-size-detail-width);
+}
+
+.StopScreen-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--perron-space-100);
+}
+
+.StopScreen-header h1 {
+  margin: 0;
+}
+
+.StopScreen-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--perron-space-300);
+}
+
+.StopScreen-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.StopScreen-list > li + li {
+  border-block-start: var(--perron-border-width-025) solid var(--perron-color-border-subtle);
+}

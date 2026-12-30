@@ -11,6 +11,7 @@ All claims below as of 2026-11-24 unless dated otherwise.
 | live-market-view | Live crypto market view: hand-drawn canvas candlesticks, a per-frame batched order book, replay, measured rendering performance. Design chosen 2026-12-02 (direction D, in `designs/live-market-view/`) | not decided as of 2026-12-02 | not deployed |
 | routescope | Solana swap app: live Jupiter quotes, route diagram, simulation before the wallet signs, demo wallet. Design chosen 2026-12-14 (in `designs/routescope/`) | static React app + one Vercel function proxying Solana RPC (decided 2026-12-14); `@solana/web3.js`, `ethers.js` | not deployed |
 | unpacked | A Solana wallet explained in plain words for newcomers: tokens, staking, app permissions with revoke, demo wallet. Design chosen 2026-12-14 (in `designs/unpacked/`) | static React app + one Vercel function proxying Solana RPC (decided 2026-12-14) | not deployed |
+| signalbox-ui | Public React design system: agent Runs on a Track, 30 core components, chat pieces, an agent kit. Planned 2026-12-30, nothing built yet; separate from Perron, which stays as it is | npm workspaces, UI SDK, Tailwind 4, shadcn registry, Next.js site (decided 2026-12-30) | not deployed |
 
 ## How they depend on each other
 

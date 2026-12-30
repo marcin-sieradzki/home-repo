@@ -13,6 +13,7 @@ Each is cloned inside this repo, under `repos/` (gitignored). If one is missing,
 - Live market view (live crypto market view: canvas candlesticks, order book, replay, measured performance; started 2026-12-02): `repos/live-market-view`. Clone from https://github.com/marcin-sieradzki/live-market-view if missing. Its design is in [designs/live-market-view](designs/live-market-view/README.md).
 - Routescope (Solana swap app that shows how a swap is routed across pools, simulates before Phantom signs; started 2026-12-14): `repos/routescope`. Clone from https://github.com/marcin-sieradzki/routescope if missing. Its design is in [designs/routescope](designs/routescope/README.md).
 - Unpacked (a Solana wallet explained in plain words for newcomers, with revoking app permissions; started 2026-12-14): `repos/unpacked`. Clone from https://github.com/marcin-sieradzki/unpacked if missing. Its design is in [designs/unpacked](designs/unpacked/README.md).
+- Signalbox UI (public design system on Vercel's UI SDK in Perron's spirit, where people and agents work the same controls; started 2026-12-30): `repos/signalbox-ui`. Clone from https://github.com/marcin-sieradzki/signalbox-ui if missing. Its design is in that repo's `design/`.
 
 How they relate, and what each runs on: [wiki/repos.md](wiki/repos.md). Everything the wiki holds: [wiki/index.md](wiki/index.md).
 
